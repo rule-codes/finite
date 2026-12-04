@@ -32,47 +32,81 @@
 #endif
 
 #if !Tagged
+    public import Cardinal
+    public import Difference
+    public import Ordinal
+
     extension Finite::Finite.Enumeration: Swift::RandomAccessCollection {
-        public typealias Index = Int
-        public var startIndex: Int { 0 }
-        public var endIndex: Int {
-            guard let count = Int(exactly: Element.count.rawValue) else {
-                preconditionFailure("Enumeration count is not representable as Int")
-            }
-            return count
-        }
-        public subscript(position: Int) -> Element {
-            precondition(position >= startIndex && position < endIndex, "Index lies outside the enumeration")
+
+        public typealias Index = Ordinal::Ordinal
+
+        @inlinable
+        public var startIndex: Index { .zero }
+
+        @inlinable
+        public var endIndex: Index { Ordinal::Ordinal(Element.count) }
+
+        @inlinable
+        public subscript(position: Index) -> Element {
             guard let value = element(at: position) else {
                 preconditionFailure("Index lies outside the enumeration")
             }
             return value
         }
-        public func index(after index: Int) -> Int {
-            precondition(index >= startIndex && index < endIndex, "Cannot advance past the enumeration end")
-            return index + 1
-        }
-        public func index(before index: Int) -> Int {
-            precondition(index > startIndex && index <= endIndex, "Cannot retreat before the enumeration start")
-            return index - 1
-        }
-        public func distance(from start: Int, to end: Int) -> Int {
-            precondition((startIndex...endIndex).contains(start) && (startIndex...endIndex).contains(end))
-            return end - start
-        }
-        public func index(_ index: Int, offsetBy distance: Int) -> Int {
-            precondition((startIndex...endIndex).contains(index))
-            let result = index.addingReportingOverflow(distance)
-            precondition(!result.overflow && (startIndex...endIndex).contains(result.partialValue))
-            return result.partialValue
-        }
-        public func index(_ index: Int, offsetBy distance: Int, limitedBy limit: Int) -> Int? {
-            precondition((startIndex...endIndex).contains(index) && (startIndex...endIndex).contains(limit))
-            let available = limit - index
-            if distance >= 0, limit >= index, distance > available { return nil }
-            if distance < 0, limit <= index, distance < available { return nil }
-            return self.index(index, offsetBy: distance)
+
+        @inlinable
+        public func index(after i: Index) -> Index {
+            precondition(i < endIndex, "Cannot advance past the enumeration end")
+            return i.successor.saturating()
         }
 
+        @inlinable
+        public func index(before i: Index) -> Index {
+            precondition(i > startIndex && i <= endIndex, "Cannot retreat before the enumeration start")
+            return i.predecessor.saturating()
+        }
+
+        @inlinable
+        public var count: Int {
+            guard let count = Int(exactly: Element.count.rawValue) else {
+                preconditionFailure("Enumeration count is not representable as Int")
+            }
+            return count
+        }
+
+        @inlinable
+        public func distance(from start: Index, to end: Index) -> Int {
+            precondition(start <= endIndex && end <= endIndex, "Distance requires valid enumeration indices")
+            guard let distance = Int(exactly: end - start) else {
+                preconditionFailure("Enumeration distance is not representable as Int")
+            }
+            return distance
+        }
+
+        @inlinable
+        public func index(_ i: Index, offsetBy distance: Int) -> Index {
+            precondition(i <= endIndex, "Offset requires a valid enumeration index")
+            let position: Index
+            do {
+                position = try i + Difference(distance)
+            } catch {
+                preconditionFailure("Offset lies outside the enumeration")
+            }
+            precondition(position <= endIndex, "Offset lies outside the enumeration")
+            return position
+        }
+
+        @inlinable
+        public func index(_ i: Index, offsetBy distance: Int, limitedBy limit: Index) -> Index? {
+            precondition(i <= endIndex && limit <= endIndex, "Limited offset requires valid enumeration indices")
+            let offset = Difference(distance)
+            let available = limit - i
+            if distance >= 0 {
+                if i <= limit && offset > available { return nil }
+            } else {
+                if limit <= i && offset < available { return nil }
+            }
+            return index(i, offsetBy: distance)
+        }
     }
 #endif

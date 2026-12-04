@@ -12,7 +12,7 @@ extension Bool: Finite.Enumerable {
 
 extension Optional: Finite.Enumerable where Wrapped: Finite.Enumerable {
     public static var count: Cardinal {
-        Cardinal(Finite.sumCardinality([1, Wrapped.count.rawValue]))
+        Cardinal(Finite.Cardinality.sum([1, Wrapped.count.rawValue]))
     }
     public var ordinal: Ordinal {
         switch self {

@@ -1,5 +1,5 @@
 #if Polarity
-    @_exported public import Polarity
+    public import Polarity
     public import Cardinal
     public import Ordinal
 

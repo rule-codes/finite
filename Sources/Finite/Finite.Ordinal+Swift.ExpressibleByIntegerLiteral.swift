@@ -1,6 +1,6 @@
 public import Ordinal
 
-extension Ordinal::Ordinal.Finite: Swift::ExpressibleByIntegerLiteral {
+extension Finite::Finite.Ordinal: Swift::ExpressibleByIntegerLiteral {
 
     @_disfavoredOverload
     @inlinable

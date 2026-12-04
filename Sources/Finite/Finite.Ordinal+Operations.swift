@@ -1,7 +1,8 @@
 public import Cardinal
+public import Difference
 public import Ordinal
 
-extension Ordinal::Ordinal.Finite {
+extension Finite::Finite.Ordinal {
 
     @inlinable
     public static func capacity() -> Cardinal::Cardinal {
@@ -11,11 +12,11 @@ extension Ordinal::Ordinal.Finite {
     @inlinable
     public static func max() -> Self? {
         guard N > 0 else { return nil }
-        return Self(_unchecked: N - 1)
+        return Self(_unchecked: (), position: N - 1)
     }
 }
 
-extension Ordinal::Ordinal.Finite {
+extension Finite::Finite.Ordinal {
 
     @inlinable
     public func successor() -> Self? {
@@ -31,70 +32,69 @@ extension Ordinal::Ordinal.Finite {
     }
 }
 
-extension Ordinal::Ordinal.Finite {
+extension Finite::Finite.Ordinal {
 
     @inlinable
-    public func offset(by delta: Int) -> Self? {
-        let result = Int(underlying.rawValue).addingReportingOverflow(delta)
-        guard N > 0, !result.overflow, result.partialValue >= 0, result.partialValue < N else { return nil }
-        return Self(_unchecked: result.partialValue)
+    public func offset(by delta: Difference::Difference) -> Self? {
+        guard N > 0, let steps = Int(exactly: delta) else { return nil }
+        let result = Int(underlying.rawValue).addingReportingOverflow(steps)
+        guard !result.overflow, result.partialValue >= 0, result.partialValue < N else { return nil }
+        return Self(_unchecked: (), position: result.partialValue)
     }
 
     @inlinable
-    public func clamped(offsetBy delta: Int) -> Self {
+    public func clamped(offsetBy delta: Difference::Difference) -> Self {
         precondition(N > 0 && underlying.rawValue < UInt(N), "Clamping requires a valid bounded ordinal")
         if let result = offset(by: delta) { return result }
-        return delta < 0 ? Self(_unchecked: .zero) : Self(_unchecked: N - 1)
+        return delta < .zero ? Self(_unchecked: .zero) : Self(_unchecked: (), position: N - 1)
     }
 }
 
-extension Ordinal::Ordinal.Finite {
+extension Finite::Finite.Ordinal {
 
     @inlinable
-    public func distance(to other: Self) -> Int {
-        let otherPosition = Int(bitPattern: other.underlying.rawValue)
-        let selfPosition = Int(bitPattern: underlying.rawValue)
-        return otherPosition - selfPosition
+    public func distance(to other: Self) -> Difference::Difference {
+        other.underlying - underlying
     }
 }
 
-extension Ordinal::Ordinal.Finite {
+extension Finite::Finite.Ordinal {
 
     @inlinable
     public func complement() -> Self {
-        Self(_unchecked: N - 1 - Int(bitPattern: underlying.rawValue))
+        Self(_unchecked: (), position: N - 1 - Int(bitPattern: underlying.rawValue))
     }
 }
 
-extension Ordinal::Ordinal.Finite {
+extension Finite::Finite.Ordinal {
 
     @inlinable
     public func injected<let M: Int>()
-        -> Ordinal::Ordinal.Finite<M>
+        -> Finite::Finite.Ordinal<M>
     {
         precondition(
             N > 0 && M >= N && underlying.rawValue < UInt(N),
             "Injection requires a valid source ordinal and an equal or larger destination domain"
         )
-        return Ordinal::Ordinal.Finite<M>(_unchecked: underlying)
+        return Finite::Finite.Ordinal<M>(_unchecked: underlying)
     }
 
     @inlinable
     public func projected<let M: Int>()
-        -> Ordinal::Ordinal.Finite<M>?
+        -> Finite::Finite.Ordinal<M>?
     {
         guard M > 0, underlying.rawValue < UInt(M) else { return nil }
-        return Ordinal::Ordinal.Finite<M>(_unchecked: underlying)
+        return Finite::Finite.Ordinal<M>(_unchecked: underlying)
     }
 }
 
-extension Ordinal::Ordinal.Finite {
+extension Finite::Finite.Ordinal {
 
     @inlinable
     public func decomposed<let Rows: Int, let Columns: Int>()
         -> (
-            row: Ordinal::Ordinal.Finite<Rows>,
-            column: Ordinal::Ordinal.Finite<Columns>
+            row: Finite::Finite.Ordinal<Rows>,
+            column: Finite::Finite.Ordinal<Columns>
         )?
     {
         guard Rows > 0, Columns > 0 else { return nil }
@@ -104,10 +104,10 @@ extension Ordinal::Ordinal.Finite {
         let row = position / Columns
         let column = position % Columns
         return (
-            Ordinal::Ordinal.Finite<Rows>(
+            Finite::Finite.Ordinal<Rows>(
                 _unchecked: Ordinal::Ordinal(UInt(row))
             ),
-            Ordinal::Ordinal.Finite<Columns>(
+            Finite::Finite.Ordinal<Columns>(
                 _unchecked: Ordinal::Ordinal(UInt(column))
             )
         )
@@ -115,8 +115,8 @@ extension Ordinal::Ordinal.Finite {
 
     @inlinable
     public static func composed<let Rows: Int, let Columns: Int>(
-        row: Ordinal::Ordinal.Finite<Rows>,
-        column: Ordinal::Ordinal.Finite<Columns>
+        row: Finite::Finite.Ordinal<Rows>,
+        column: Finite::Finite.Ordinal<Columns>
     ) -> Self? {
         guard Rows > 0, Columns > 0 else { return nil }
         let capacity = Rows.multipliedReportingOverflow(by: Columns)
@@ -124,11 +124,11 @@ extension Ordinal::Ordinal.Finite {
         let rowPosition = Int(row.underlying.rawValue)
         let columnPosition = Int(column.underlying.rawValue)
         let position = rowPosition * Columns + columnPosition
-        return Self(_unchecked: position)
+        return Self(_unchecked: (), position: position)
     }
 }
 
-extension Ordinal::Ordinal.Finite {
+extension Finite::Finite.Ordinal {
 
     @inlinable
     public static var zero: Self { Self(_unchecked: Ordinal::Ordinal.zero) }

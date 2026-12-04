@@ -51,7 +51,7 @@
         @Test(arguments: ["Carrier Conformance.swift", "Ordinal Conformance.swift"])
         func `Bounded ordinals reject protocols requiring unrestricted construction`(_ fixture: String) throws {
             let diagnostic = try Self.rejection(named: fixture)
-            #expect(diagnostic.contains("requires that 'Ordinal.Finite<3>' conform to"))
+            #expect(diagnostic.contains("requires that 'Finite.Ordinal<3>' conform to"))
         }
 
         @Test(arguments: ["Unchecked Mapping.swift", "Unchecked Retagging.swift"])
@@ -72,7 +72,7 @@
         @Test
         func `Unrestricted ordinal addition is unavailable on bounded values`() throws {
             let diagnostic = try Self.rejection(named: "Unrestricted Addition.swift")
-            #expect(diagnostic.contains("cannot convert value of type 'Ordinal.Finite<3>' to expected argument type 'Int'"))
+            #expect(diagnostic.contains("cannot convert value of type 'Finite.Ordinal<3>' to expected argument type 'Int'"))
         }
 
         @Test

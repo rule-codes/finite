@@ -13,18 +13,15 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Finite Macro Core", targets: ["Finite Macro Core"]),
         .library(name: "Finite Macro", targets: ["Finite Macro"]),
         .library(name: "Finite", targets: ["Finite"]),
-
-        .library(name: "Finite Foundation Integration", targets: ["Finite Foundation Integration"]),
-        .library(name: "Finite Test Support", targets: ["Finite Test Support"]),
     ],
     traits: [
         .trait(name: "Algebra", description: "Algebra integration", enabledTraits: ["Tagged"]),
         .trait(name: "Polarity", description: "Polarity integration"),
         .trait(name: "Tagged", description: "Tagged integration"),
         .trait(name: "Iterator", description: "Iterator integration", enabledTraits: ["Tagged"]),
+        .trait(name: "Syntax", description: "The @Finite macro, built with swift-syntax"),
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
@@ -60,7 +57,7 @@ let package = Package(
             name: "Finite Macro Tests",
             dependencies: [
                 .target(name: "Finite Macro"),
-                .target(name: "Finite Macro Core"),
+                .target(name: "Finite Macro Plugin"),
                 .product(name: "SwiftParser", package: "swift-syntax"),
             ]
         ),
@@ -76,18 +73,10 @@ let package = Package(
         .macro(
             name: "Finite Macro Plugin",
             dependencies: [
-                .target(name: "Finite Macro Core"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
-            ]
-        ),
-        .target(
-            name: "Finite Macro Core",
-            dependencies: [
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "Type Algebra Syntax", package: "algebra"),
             ]
         ),
@@ -106,26 +95,10 @@ let package = Package(
             path: "Sources/Finite"
         ),
 
-        .target(
-            name: "Finite Foundation Integration",
-            dependencies: [
-                .target(name: "Finite")
-            ],
-            path: "Sources/Finite Foundation Integration"
-        ),
-        .target(
-            name: "Finite Test Support",
-            dependencies: [
-                .target(name: "Finite"),
-                .product(name: "Index Test Support", package: "index"),
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Finite Tests",
             dependencies: [
                 .target(name: "Finite"),
-                .target(name: "Finite Test Support"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Ordinal", package: "ordinal"),

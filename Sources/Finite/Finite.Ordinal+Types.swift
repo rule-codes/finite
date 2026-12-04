@@ -4,7 +4,7 @@
     public import Ordinal
     public import Tagged
 
-    extension Ordinal::Ordinal.Finite {
+    extension Finite::Finite.Ordinal {
 
         public typealias Domain = Finite::Finite.Bound<N>
 

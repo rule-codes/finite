@@ -18,7 +18,7 @@
     struct `Finite enumeration obeys collection index laws` {
         @Test
         func `An empty enumeration contains no values and retains its end index`() {
-            let enumeration = Ordinal.Finite<0>.allCases
+            let enumeration = Finite.Ordinal<0>.allCases
             #expect(enumeration.count == 0)
             #expect(enumeration.isEmpty)
             #expect(enumeration.startIndex == enumeration.endIndex)
@@ -34,8 +34,8 @@
         @Test
         func `Limited offsets agree with Swift when the limit lies in either direction`() {
             let reference = Array(0..<10)
-            let enumeration = Ordinal.Finite<10>.allCases
-            typealias Position = Finite.Enumeration<Ordinal.Finite<10>>.Index
+            let enumeration = Finite.Ordinal<10>.allCases
+            typealias Position = Finite.Enumeration<Finite.Ordinal<10>>.Index
             var mismatches: [String] = []
             for start in 0...10 {
                 for limit in 0...10 {
@@ -62,8 +62,8 @@
 
         @Test
         func `Distances and offsets are inverses for all small collection indices`() {
-            let enumeration = Ordinal.Finite<10>.allCases
-            typealias Position = Finite.Enumeration<Ordinal.Finite<10>>.Index
+            let enumeration = Finite.Ordinal<10>.allCases
+            typealias Position = Finite.Enumeration<Finite.Ordinal<10>>.Index
             (0...10).forEach { start in
                 for end in 0...10 {
                     let first = Position(_unchecked: Ordinal(UInt(start)))
@@ -84,7 +84,7 @@
         func `Invalid collection operations fail without manufacturing values`(operation: String) async {
             await #expect(processExitsWith: .failure) { [operation = operation as String] in
                 let wide = WideElement.allCases
-                let small = Ordinal.Finite<3>.allCases
+                let small = Finite.Ordinal<3>.allCases
                 switch operation {
                 case "count":
                     _ = wide.count
@@ -102,7 +102,7 @@
                     _ = small.index(after: small.endIndex)
 
                 case "before":
-                    let outside = Finite.Enumeration<Ordinal.Finite<3>>.Index(_unchecked: Ordinal(4))
+                    let outside = Finite.Enumeration<Finite.Ordinal<3>>.Index(_unchecked: Ordinal(4))
                     _ = small.index(before: outside)
 
                 case "offset":

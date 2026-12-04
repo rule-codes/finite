@@ -1,66 +1,68 @@
-import Finite_Macro_Core
-import SwiftSyntax
-import SwiftSyntaxBuilder
-import SwiftSyntaxMacros
+#if Syntax
+    import SwiftSyntax
+    import SwiftSyntaxBuilder
+    import SwiftSyntaxMacros
+    import Type_Algebra_Syntax
 
-struct Derive: MemberMacro, ExtensionMacro {}
+    struct Derive: MemberMacro, ExtensionMacro {}
 
-extension Derive {
-    private static func isGeneric(_ declaration: some DeclGroupSyntax) -> Bool {
-        declaration.as(StructDeclSyntax.self)?.genericParameterClause != nil
-            || declaration.as(EnumDeclSyntax.self)?.genericParameterClause != nil
-    }
-
-    private static func hasNativeEnumeration(_ declaration: some DeclGroupSyntax) -> Bool {
-        let inherited = declaration.inheritanceClause?.inheritedTypes.map { $0.type.trimmedDescription } ?? []
-        return ["Enumerable", "CaseIterable"].allSatisfy { name in
-            inherited.contains { $0 == name || $0.hasSuffix("." + name) }
+    extension Derive {
+        private static func isGeneric(_ declaration: some DeclGroupSyntax) -> Bool {
+            declaration.as(StructDeclSyntax.self)?.genericParameterClause != nil
+                || declaration.as(EnumDeclSyntax.self)?.genericParameterClause != nil
         }
-    }
 
-    private static func inlineMembers(_ declaration: some DeclGroupSyntax) -> Bool {
-        guard !isGeneric(declaration), hasNativeEnumeration(declaration) else { return false }
-        return declaration.is(EnumDeclSyntax.self)
-            || declaration.memberBlock.members.contains { $0.decl.is(InitializerDeclSyntax.self) }
-    }
-
-    static func expansion(
-        of node: AttributeSyntax,
-        providingMembersOf declaration: some DeclGroupSyntax,
-        conformingTo protocols: [TypeSyntax],
-        in context: some MacroExpansionContext
-    ) throws -> [DeclSyntax] {
-        guard inlineMembers(declaration) else { return [] }
-        return try Derivation.extensions(of: declaration, type: TypeSyntax(stringLiteral: "Self"))
-            .flatMap { $0.memberBlock.members.map(\.decl) }
-    }
-
-    static func expansion(
-        of node: AttributeSyntax,
-        attachedTo declaration: some DeclGroupSyntax,
-        providingExtensionsOf type: some TypeSyntaxProtocol,
-        conformingTo protocols: [TypeSyntax],
-        in context: some MacroExpansionContext
-    ) throws -> [ExtensionDeclSyntax] {
-        guard !inlineMembers(declaration) else { return [] }
-        let inherited = declaration.inheritanceClause?.inheritedTypes.map { $0.type.trimmedDescription } ?? []
-        return try Derivation.extensions(of: declaration, type: type).map { generated in
-            var result = generated
-            if var clause = result.inheritanceClause {
-                let remaining = clause.inheritedTypes.filter { item in
-                    guard let leaf = item.type.trimmedDescription.split(separator: ".").last else { return true }
-                    return !inherited.contains { $0 == leaf || $0.hasSuffix("." + leaf) }
-                }
-                clause.inheritedTypes = InheritedTypeListSyntax(
-                    remaining.enumerated().map { index, item in
-                        var item = item
-                        item.trailingComma = index + 1 == remaining.count ? nil : .commaToken(trailingTrivia: .space)
-                        return item
-                    }
-                )
-                result.inheritanceClause = clause.inheritedTypes.isEmpty ? nil : clause
+        private static func hasNativeEnumeration(_ declaration: some DeclGroupSyntax) -> Bool {
+            let inherited = declaration.inheritanceClause?.inheritedTypes.map { $0.type.trimmedDescription } ?? []
+            return ["Enumerable", "CaseIterable"].allSatisfy { name in
+                inherited.contains { $0 == name || $0.hasSuffix("." + name) }
             }
-            return result
+        }
+
+        private static func inlineMembers(_ declaration: some DeclGroupSyntax) -> Bool {
+            guard !isGeneric(declaration), hasNativeEnumeration(declaration) else { return false }
+            return declaration.is(EnumDeclSyntax.self)
+                || declaration.memberBlock.members.contains { $0.decl.is(InitializerDeclSyntax.self) }
+        }
+
+        static func expansion(
+            of node: AttributeSyntax,
+            providingMembersOf declaration: some DeclGroupSyntax,
+            conformingTo protocols: [TypeSyntax],
+            in context: some MacroExpansionContext
+        ) throws(Type.Failure) -> [DeclSyntax] {
+            guard inlineMembers(declaration) else { return [] }
+            return try Derivation.extensions(of: declaration, type: TypeSyntax(stringLiteral: "Self"))
+                .flatMap { $0.memberBlock.members.map(\.decl) }
+        }
+
+        static func expansion(
+            of node: AttributeSyntax,
+            attachedTo declaration: some DeclGroupSyntax,
+            providingExtensionsOf type: some TypeSyntaxProtocol,
+            conformingTo protocols: [TypeSyntax],
+            in context: some MacroExpansionContext
+        ) throws(Type.Failure) -> [ExtensionDeclSyntax] {
+            guard !inlineMembers(declaration) else { return [] }
+            let inherited = declaration.inheritanceClause?.inheritedTypes.map { $0.type.trimmedDescription } ?? []
+            return try Derivation.extensions(of: declaration, type: type).map { generated in
+                var result = generated
+                if var clause = result.inheritanceClause {
+                    let remaining = clause.inheritedTypes.filter { item in
+                        guard let leaf = item.type.trimmedDescription.split(separator: ".").last else { return true }
+                        return !inherited.contains { $0 == leaf || $0.hasSuffix("." + leaf) }
+                    }
+                    clause.inheritedTypes = InheritedTypeListSyntax(
+                        remaining.enumerated().map { index, item in
+                            var item = item
+                            item.trailingComma = index + 1 == remaining.count ? nil : .commaToken(trailingTrivia: .space)
+                            return item
+                        }
+                    )
+                    result.inheritanceClause = clause.inheritedTypes.isEmpty ? nil : clause
+                }
+                return result
+            }
         }
     }
-}
+#endif

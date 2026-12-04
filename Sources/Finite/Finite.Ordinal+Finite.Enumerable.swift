@@ -1,7 +1,7 @@
 public import Cardinal
 public import Ordinal
 
-extension Ordinal::Ordinal.Finite: Finite::Finite.Enumerable {
+extension Finite::Finite.Ordinal: Finite::Finite.Enumerable {
 
     @inlinable
     public static var count: Cardinal::Cardinal { Finite::Finite.Bound<N>.capacity }

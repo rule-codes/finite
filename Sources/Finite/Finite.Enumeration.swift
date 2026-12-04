@@ -36,9 +36,8 @@ extension Finite::Finite.Enumeration {
     }
 
     @inlinable
-    public func element(at position: Int) -> Element? {
-        guard position >= 0 else { return nil }
-        return Element(Ordinal::Ordinal(UInt(position)))
+    public func element(at position: Ordinal::Ordinal) -> Element? {
+        Element(position)
     }
 }
 
