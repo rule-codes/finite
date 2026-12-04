@@ -11,16 +11,20 @@ struct `Bounded ordinals preserve their domains through arithmetic` {
             switch operation {
             case "offset":
                 precondition(value.offset(by: Int.max) == nil)
+
             case "clamp":
                 precondition(value.clamped(offsetBy: Int.max) == value)
+
             case "decompose":
                 precondition((value.decomposed() as (Wide, Wide)?) == nil)
+
             case "compose":
                 let result: Ordinal.Finite<2>? = .composed(
                     row: Wide(Int(1))!,
                     column: Wide(Int(1))!
                 )
                 precondition(result == nil)
+
             default:
                 preconditionFailure("Unknown operation")
             }

@@ -80,24 +80,32 @@ struct `Nominal bounded ordinals enforce their construction domain` {
             switch constructor {
             case "integer":
                 print(Ordinal.Finite<3>(_unchecked: Int(3)).underlying.rawValue)
+
             case "ordinal":
                 print(Ordinal.Finite<3>(_unchecked: Ordinal(3)).underlying.rawValue)
+
             case "literal":
                 let value: Ordinal.Finite<3> = 3
                 print(value.underlying.rawValue)
+
             case "enumerable":
                 print(construct(Ordinal.Finite<3>.self, at: Ordinal(3)).underlying.rawValue)
+
             case "negativeInteger":
                 print(Ordinal.Finite<3>(_unchecked: Int(-1)).underlying.rawValue)
+
             case "wideOrdinal":
                 print(Ordinal.Finite<3>(_unchecked: Ordinal(UInt.max)).underlying.rawValue)
+
             case "wideLiteral":
                 print(Ordinal.Finite<3>(integerLiteral: UInt.max).underlying.rawValue)
+
             #if Tagged
                 case "boundedIndexLiteral":
                     let value: Index<Int>.Bounded<3> = 3
                     print(value.underlying.underlying.rawValue)
             #endif
+
             default:
                 preconditionFailure("Unknown constructor")
             }
@@ -129,14 +137,19 @@ struct `Nominal bounded ordinals enforce their construction domain` {
             switch constructor {
             case "integer":
                 print(Negative(_unchecked: Int(0)).underlying.rawValue)
+
             case "ordinal":
                 print(Negative(_unchecked: Ordinal.zero).underlying.rawValue)
+
             case "literal":
                 print((0 as Negative).underlying.rawValue)
+
             case "enumerable":
                 print(construct(Negative.self, at: .zero).underlying.rawValue)
+
             case "zero":
                 print(Negative.zero.underlying.rawValue)
+
             default:
                 preconditionFailure("Unknown constructor")
             }

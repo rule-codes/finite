@@ -88,20 +88,26 @@
                 switch operation {
                 case "count":
                     _ = wide.count
+
                 case "positive-distance":
                     let high = Finite.Enumeration<WideElement>.Index(
                         _unchecked: Ordinal(UInt(Int.max) + 1)
                     )
                     _ = wide.distance(from: wide.startIndex, to: high)
+
                 case "subscript":
                     _ = small[small.endIndex]
+
                 case "after":
                     _ = small.index(after: small.endIndex)
+
                 case "before":
                     let outside = Finite.Enumeration<Ordinal.Finite<3>>.Index(_unchecked: Ordinal(4))
                     _ = small.index(before: outside)
+
                 case "offset":
                     _ = small.index(small.endIndex, offsetBy: 1)
+
                 default:
                     preconditionFailure("Unknown operation")
                 }
