@@ -42,11 +42,25 @@ extension Finite::Finite.Ordinal {
         return Self(_unchecked: (), position: result.partialValue)
     }
 
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: offset(by: Difference($0))")
+    @inlinable
+    public func offset(by delta: Int) -> Self? {
+        offset(by: Difference::Difference(delta))
+    }
+
     @inlinable
     public func clamped(offsetBy delta: Difference::Difference) -> Self {
         precondition(N > 0 && underlying.rawValue < UInt(N), "Clamping requires a valid bounded ordinal")
         if let result = offset(by: delta) { return result }
         return delta < .zero ? Self(_unchecked: .zero) : Self(_unchecked: (), position: N - 1)
+    }
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: clamped(offsetBy: Difference($0))")
+    @inlinable
+    public func clamped(offsetBy delta: Int) -> Self {
+        clamped(offsetBy: Difference::Difference(delta))
     }
 }
 

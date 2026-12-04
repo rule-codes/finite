@@ -8,7 +8,7 @@ import Testing
         #expect(values.count == 3)
         #expect(values.map { $0.underlying.rawValue } == [0, 1, 2])
         #expect(values.reversed().map { $0.underlying.rawValue } == [2, 1, 0])
-        #expect(values.element(at: 3) == nil)
+        #expect(values.element(at: Ordinal(UInt(bitPattern: 3))) == nil)
         #if !Tagged
             #expect(values[1].underlying.rawValue == 1)
         #endif

@@ -39,6 +39,14 @@ extension Finite::Finite.Enumeration {
     public func element(at position: Ordinal::Ordinal) -> Element? {
         Element(position)
     }
+
+    @_disfavoredOverload
+    @available(*, deprecated, message: "rewrite: element(at: Ordinal(UInt(bitPattern: $0)))")
+    @inlinable
+    public func element(at position: Int) -> Element? {
+        guard position >= 0 else { return nil }
+        return element(at: Ordinal::Ordinal(UInt(position)))
+    }
 }
 
 #if Iterator

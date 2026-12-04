@@ -22,7 +22,7 @@
             #expect(enumeration.count == 0)
             #expect(enumeration.isEmpty)
             #expect(enumeration.startIndex == enumeration.endIndex)
-            #expect(enumeration.element(at: 0) == nil)
+            #expect(enumeration.element(at: Ordinal(UInt(bitPattern: 0))) == nil)
             #expect(enumeration.index(enumeration.endIndex, offsetBy: 0) == enumeration.endIndex)
             #expect(enumeration.index(enumeration.endIndex, offsetBy: 1, limitedBy: enumeration.endIndex) == nil)
             #expect(enumeration.index(enumeration.endIndex, offsetBy: -1, limitedBy: enumeration.endIndex) == nil)

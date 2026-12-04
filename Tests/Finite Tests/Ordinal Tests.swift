@@ -98,23 +98,23 @@
         @Test
         func `offset returns shifted ordinal`() {
             let ordinal: Finite.Ordinal<10> = 5
-            #expect(ordinal.offset(by: 2) == 7)
-            #expect(ordinal.offset(by: -3) == 2)
+            #expect(ordinal.offset(by: Difference(2)) == 7)
+            #expect(ordinal.offset(by: Difference(-3)) == 2)
         }
 
         @Test
         func `offset returns nil when out of bounds`() {
             let ordinal: Finite.Ordinal<10> = 5
-            #expect(ordinal.offset(by: 10) == nil)
-            #expect(ordinal.offset(by: -6) == nil)
+            #expect(ordinal.offset(by: Difference(10)) == nil)
+            #expect(ordinal.offset(by: Difference(-6)) == nil)
         }
 
         @Test
         func `clamped offsetBy stays within bounds`() {
             let ordinal: Finite.Ordinal<10> = 5
-            #expect(ordinal.clamped(offsetBy: 100) == 9)
-            #expect(ordinal.clamped(offsetBy: -100) == 0)
-            #expect(ordinal.clamped(offsetBy: 2) == 7)
+            #expect(ordinal.clamped(offsetBy: Difference(100)) == 9)
+            #expect(ordinal.clamped(offsetBy: Difference(-100)) == 0)
+            #expect(ordinal.clamped(offsetBy: Difference(2)) == 7)
         }
     }
 
@@ -122,10 +122,10 @@
     struct `Ordinal complements reflect their finite domains` {
         @Test
         func `complement mirrors position`() {
-            #expect(Finite.Ordinal<4>(_unchecked: 0).complement() == 3)
-            #expect(Finite.Ordinal<4>(_unchecked: 1).complement() == 2)
-            #expect(Finite.Ordinal<4>(_unchecked: 2).complement() == 1)
-            #expect(Finite.Ordinal<4>(_unchecked: 3).complement() == 0)
+            #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal(UInt(0))).complement() == 3)
+            #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal(UInt(1))).complement() == 2)
+            #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal(UInt(2))).complement() == 1)
+            #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal(UInt(3))).complement() == 0)
         }
 
         @Test

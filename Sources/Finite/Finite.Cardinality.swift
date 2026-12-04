@@ -43,3 +43,26 @@ extension Finite.Cardinality {
         return value
     }
 }
+
+extension Finite {
+
+    @available(*, deprecated, renamed: "Cardinality.product(exactly:)")
+    public static func productCardinalityIfRepresentable(_ factors: [UInt]) -> UInt? {
+        Cardinality.product(exactly: factors)
+    }
+
+    @available(*, deprecated, renamed: "Cardinality.sum(exactly:)")
+    public static func sumCardinalityIfRepresentable(_ summands: [UInt]) -> UInt? {
+        Cardinality.sum(exactly: summands)
+    }
+
+    @available(*, deprecated, renamed: "Cardinality.product(_:)")
+    public static func productCardinality(_ factors: [UInt]) -> UInt {
+        Cardinality.product(factors)
+    }
+
+    @available(*, deprecated, renamed: "Cardinality.sum(_:)")
+    public static func sumCardinality(_ summands: [UInt]) -> UInt {
+        Cardinality.sum(summands)
+    }
+}

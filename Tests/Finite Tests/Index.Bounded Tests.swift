@@ -99,7 +99,7 @@
         func `The bounded index exposes its shifted ordinal`() {
             let finite: Finite.Ordinal<8> = 3
             let bounded: Index<Int>.Bounded<8> = Tagged(_unchecked: finite)
-            let offset = bounded.underlying.offset(by: 2)
+            let offset = bounded.underlying.offset(by: Difference(2))
             let expected: Finite.Ordinal<8> = 5
             #expect(offset == expected)
         }

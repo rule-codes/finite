@@ -19,6 +19,13 @@ extension Finite::Finite {
             self.underlying = Ordinal::Ordinal(UInt(value))
         }
 
+        @_disfavoredOverload
+        @available(*, deprecated, renamed: "init(exactly:)")
+        @inlinable
+        public init?(_ value: Int) {
+            self.init(exactly: value)
+        }
+
         @inlinable
         public init(_unchecked position: Ordinal::Ordinal) {
             precondition(
@@ -26,6 +33,13 @@ extension Finite::Finite {
                 "Position lies outside the finite domain"
             )
             self.underlying = position
+        }
+
+        @_disfavoredOverload
+        @available(*, deprecated, message: "rewrite: Self.init(_unchecked: Ordinal(UInt($0)))")
+        @inlinable
+        public init(_unchecked value: Int) {
+            self.init(_unchecked: (), position: value)
         }
     }
 }
@@ -41,4 +55,10 @@ extension Finite::Finite.Ordinal {
         precondition(value >= 0 && value < N, "Position lies outside the finite domain")
         self.underlying = Ordinal::Ordinal(UInt(value))
     }
+}
+
+extension Ordinal::Ordinal {
+
+    @available(*, deprecated, message: "rewrite: Finite.Ordinal<$0>")
+    public typealias Finite<let N: Int> = Finite::Finite.Ordinal<N>
 }

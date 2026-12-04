@@ -79,7 +79,7 @@ struct `Nominal bounded ordinals enforce their construction domain` {
         await #expect(processExitsWith: .failure) { [constructor = constructor as String] in
             switch constructor {
             case "integer":
-                print(Finite.Ordinal<3>(_unchecked: 3).underlying.rawValue)
+                print(Finite.Ordinal<3>.init(_unchecked: Ordinal(UInt(3))).underlying.rawValue)
 
             case "ordinal":
                 print(Finite.Ordinal<3>(_unchecked: Ordinal(3)).underlying.rawValue)
@@ -136,7 +136,7 @@ struct `Nominal bounded ordinals enforce their construction domain` {
             typealias Negative = Finite.Ordinal<-3>
             switch constructor {
             case "integer":
-                print(Negative(_unchecked: 0).underlying.rawValue)
+                print(Negative.init(_unchecked: Ordinal(UInt(0))).underlying.rawValue)
 
             case "ordinal":
                 print(Negative(_unchecked: Ordinal.zero).underlying.rawValue)

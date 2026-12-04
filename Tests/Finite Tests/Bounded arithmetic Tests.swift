@@ -60,9 +60,9 @@ struct `Bounded ordinals preserve their domains through arithmetic` {
         let position = 4_294_967_295
         #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(-position))?.underlying.rawValue == 0)
         #expect(
-            Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: 0)?.underlying.rawValue == UInt(position)
+            Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(0))?.underlying.rawValue == UInt(position)
         )
-        #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: 1)?.underlying.rawValue == nil)
+        #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(1))?.underlying.rawValue == nil)
         #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(Int.max))?.underlying.rawValue == nil)
         #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(Int.min))?.underlying.rawValue == nil)
         #expect(
@@ -122,7 +122,7 @@ struct `Bounded ordinals preserve their domains through arithmetic` {
     func `Constructing an ordinal for an empty domain is rejected`() async {
         await withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
             await #expect(processExitsWith: .failure) {
-                print(Finite.Ordinal<0>(_unchecked: 0).underlying.rawValue)
+                print(Finite.Ordinal<0>.init(_unchecked: Ordinal(UInt(0))).underlying.rawValue)
             }
         } when: {
             !_isDebugAssertConfiguration()
@@ -145,7 +145,7 @@ struct `Bounded ordinals preserve their domains through arithmetic` {
     @Test
     func `The compatibility initializer rejects the upper bound of its domain`() async {
         await #expect(processExitsWith: .failure) {
-            print(Finite.Ordinal<2>(_unchecked: 2).underlying.rawValue)
+            print(Finite.Ordinal<2>.init(_unchecked: Ordinal(UInt(2))).underlying.rawValue)
         }
     }
 }
