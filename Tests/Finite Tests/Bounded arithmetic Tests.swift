@@ -10,10 +10,10 @@ struct `Bounded ordinals preserve their domains through arithmetic` {
             typealias Wide = Finite.Ordinal<4_294_967_296>
             switch operation {
             case "offset":
-                precondition(value.offset(by: Difference(Int.max)) == nil)
+                precondition(value.offset(by: Difference(exactly: Int.max)) == nil)
 
             case "clamp":
-                precondition(value.clamped(offsetBy: Difference(Int.max)) == value)
+                precondition(value.clamped(offsetBy: Difference(exactly: Int.max)) == value)
 
             case "decompose":
                 precondition((value.decomposed() as (Wide, Wide)?) == nil)
@@ -39,9 +39,9 @@ struct `Bounded ordinals preserve their domains through arithmetic` {
             for offset in offsets {
                 let mathematical = Int128(position) + Int128(offset)
                 let expected = (0..<17).contains(mathematical) ? UInt(mathematical) : nil
-                #expect(value.offset(by: Difference(offset))?.underlying.rawValue == expected)
+                #expect(value.offset(by: Difference(exactly: offset))?.underlying.rawValue == expected)
                 let clamped = max(0, min(mathematical, 16))
-                #expect(value.clamped(offsetBy: Difference(offset)).underlying.rawValue == UInt(clamped))
+                #expect(value.clamped(offsetBy: Difference(exactly: offset)).underlying.rawValue == UInt(clamped))
             }
         }
     }
@@ -50,27 +50,27 @@ struct `Bounded ordinals preserve their domains through arithmetic` {
     func `A singleton retains its sole ordinal under every clamped offset`() {
         let value = Finite.Ordinal<1>(exactly: 0)!
         for offset in [Int.min, -1, 0, 1, Int.max] {
-            #expect(value.clamped(offsetBy: Difference(offset)) == value)
-            #expect((value.offset(by: Difference(offset)) != nil) == (offset == 0))
+            #expect(value.clamped(offsetBy: Difference(exactly: offset)) == value)
+            #expect((value.offset(by: Difference(exactly: offset)) != nil) == (offset == 0))
         }
     }
 
     @Test
     func `Wide bounded positions retain exact offsets and endpoint clamps`() {
         let position = 4_294_967_295
-        #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(-position))?.underlying.rawValue == 0)
+        #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(exactly: -position))?.underlying.rawValue == 0)
         #expect(
             Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(0))?.underlying.rawValue == UInt(position)
         )
         #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(1))?.underlying.rawValue == nil)
-        #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(Int.max))?.underlying.rawValue == nil)
-        #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(Int.min))?.underlying.rawValue == nil)
+        #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(exactly: Int.max))?.underlying.rawValue == nil)
+        #expect(Finite.Ordinal<4_294_967_296>(exactly: position)!.offset(by: Difference(exactly: Int.min))?.underlying.rawValue == nil)
         #expect(
-            Finite.Ordinal<4_294_967_296>(exactly: position)!.clamped(offsetBy: Difference(Int.max)).underlying.rawValue
+            Finite.Ordinal<4_294_967_296>(exactly: position)!.clamped(offsetBy: Difference(exactly: Int.max)).underlying.rawValue
                 == UInt(position)
         )
         #expect(
-            Finite.Ordinal<4_294_967_296>(exactly: position)!.clamped(offsetBy: Difference(Int.min)).underlying.rawValue == 0
+            Finite.Ordinal<4_294_967_296>(exactly: position)!.clamped(offsetBy: Difference(exactly: Int.min)).underlying.rawValue == 0
         )
     }
 

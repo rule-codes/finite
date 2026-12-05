@@ -2,7 +2,7 @@
     import SwiftSyntax
     import SwiftSyntaxBuilder
     import SwiftSyntaxMacros
-    import Type_Algebra_Syntax
+    import Algebra_Shape_Macro_Support
 
     struct Derive: MemberMacro, ExtensionMacro {}
 
@@ -30,7 +30,7 @@
             providingMembersOf declaration: some DeclGroupSyntax,
             conformingTo protocols: [TypeSyntax],
             in context: some MacroExpansionContext
-        ) throws(Type.Failure) -> [DeclSyntax] {
+        ) throws(Algebra.Shape.Failure) -> [DeclSyntax] {
             guard inlineMembers(declaration) else { return [] }
             return try Derivation.extensions(of: declaration, type: TypeSyntax(stringLiteral: "Self"))
                 .flatMap { $0.memberBlock.members.map(\.decl) }
@@ -42,7 +42,7 @@
             providingExtensionsOf type: some TypeSyntaxProtocol,
             conformingTo protocols: [TypeSyntax],
             in context: some MacroExpansionContext
-        ) throws(Type.Failure) -> [ExtensionDeclSyntax] {
+        ) throws(Algebra.Shape.Failure) -> [ExtensionDeclSyntax] {
             guard !inlineMembers(declaration) else { return [] }
             let inherited = declaration.inheritanceClause?.inheritedTypes.map { $0.type.trimmedDescription } ?? []
             return try Derivation.extensions(of: declaration, type: type).map { generated in

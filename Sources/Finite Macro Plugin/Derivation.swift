@@ -1,7 +1,7 @@
 #if Syntax
     public import SwiftSyntax
     import SwiftSyntaxBuilder
-    public import Type_Algebra_Syntax
+    public import Algebra_Shape_Macro_Support
 
     public enum Derivation {
         private struct Alternative {
@@ -14,10 +14,10 @@
         // synthesized initializer or an explicit, effect-free fieldwise initializer.
         private static func constructionLabels(
             _ structure: StructDeclSyntax,
-            properties: Type.Syntax.Properties
-        ) throws(Type.Failure) -> [String?] {
-            guard !properties.fields.contains(where: { !$0.isMutable && $0.defaultValue != nil }) else {
-                throw Type.Failure("@Finite cannot enumerate initialized constant fields")
+            properties: Algebra.Shape.Syntax.Properties
+        ) throws(Algebra.Shape.Failure) -> [String?] {
+            guard !properties.fields.contains(where: { !$0.isMutable && $0.initial != nil }) else {
+                throw Algebra.Shape.Failure("@Finite cannot enumerate initialized constant fields")
             }
             guard properties.hasCustomInitializer else { return properties.fields.map { $0.name } }
             for member in structure.memberBlock.members {
@@ -44,38 +44,38 @@
                     return parameters.map { $0.firstName.text == "_" ? nil : $0.firstName.text }
                 }
             }
-            throw Type.Failure("@Finite requires synthesized or direct fieldwise construction; validating or normalizing initializers need an explicit finite witness")
+            throw Algebra.Shape.Failure("@Finite requires synthesized or direct fieldwise construction; validating or normalizing initializers need an explicit finite witness")
         }
-        public static func extensions(of declaration: some DeclGroupSyntax, type: some TypeSyntaxProtocol) throws(Type.Failure) -> [ExtensionDeclSyntax] {
+        public static func extensions(of declaration: some DeclGroupSyntax, type: some TypeSyntaxProtocol) throws(Algebra.Shape.Failure) -> [ExtensionDeclSyntax] {
             let alternatives: [Alternative]
             let generics: [String]
             let name: String
             if let structure = declaration.as(StructDeclSyntax.self) {
-                let properties = Type.Syntax.Properties(structure)
-                guard properties.diagnostics.isEmpty else { throw Type.Failure(properties.diagnostics.joined(separator: "; ")) }
+                let properties = Algebra.Shape.Syntax.Properties(structure)
+                guard properties.diagnostics.isEmpty else { throw Algebra.Shape.Failure(properties.diagnostics.joined(separator: "; ")) }
                 let labels = try constructionLabels(structure, properties: properties)
                 alternatives = [.init(name: nil, labels: labels, types: properties.fields.map { $0.type.trimmedDescription })]
                 generics = structure.genericParameterClause?.parameters.map(\.name.text) ?? []
                 name = structure.name.text
             } else if let enumeration = declaration.as(EnumDeclSyntax.self) {
                 guard enumeration.inheritanceClause?.inheritedTypes.allSatisfy({ !["String", "Int", "UInt", "~Copyable", "~Escapable"].contains($0.type.trimmedDescription) }) ?? true else {
-                    throw Type.Failure("@Finite requires a Copyable, Escapable sum without raw values")
+                    throw Algebra.Shape.Failure("@Finite requires a Copyable, Escapable sum without raw values")
                 }
-                alternatives = Type.Syntax.Recursion.elements(of: enumeration).map { item in
+                alternatives = Algebra.Shape.Syntax.Recursion.elements(of: enumeration).map { item in
                     .init(
                         name: item.name.text,
-                        labels: Type.Syntax.Recursion.parameters(of: item).map { Type.Syntax.Recursion.label(of: $0) },
-                        types: Type.Syntax.Recursion.parameters(of: item).map { $0.type.trimmedDescription }
+                        labels: Algebra.Shape.Syntax.Recursion.parameters(of: item).map { Algebra.Shape.Syntax.Recursion.label(of: $0) },
+                        types: Algebra.Shape.Syntax.Recursion.parameters(of: item).map { $0.type.trimmedDescription }
                     )
                 }
                 generics = enumeration.genericParameterClause?.parameters.map(\.name.text) ?? []
                 name = enumeration.name.text
             } else {
-                throw Type.Failure("@Finite applies to structs and enums")
+                throw Algebra.Shape.Failure("@Finite applies to structs and enums")
             }
             for payload in alternatives.flatMap(\.types) {
                 if payload.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "_" }).contains(where: { $0 == name || $0 == "Self" }) {
-                    throw Type.Failure("@Finite does not derive cardinality for recursive types")
+                    throw Algebra.Shape.Failure("@Finite does not derive cardinality for recursive types")
                 }
             }
             let components = alternatives.flatMap(\.types).filter { spelling in
@@ -84,7 +84,7 @@
             }
             let requirements = Array(Set(components)).sorted().map { "\($0): Finite::Finite.Enumerable" }
             let whereClause = requirements.isEmpty ? "" : " where " + requirements.joined(separator: ", ")
-            let access = Type.Syntax.Recursion.access(of: declaration)
+            let access = Algebra.Shape.Syntax.Recursion.access(of: declaration)
             let cardinalities = alternatives.map(\.cardinality)
             let isEnumeration = declaration.is(EnumDeclSyntax.self)
             let isNullarySum = isEnumeration && alternatives.allSatisfy { $0.types.isEmpty }
@@ -107,9 +107,9 @@
                 let values: [String]
                 if alternative.name == nil {
                     guard let structure = declaration.as(StructDeclSyntax.self) else {
-                        throw Type.Failure("@Finite applies to structs and enums")
+                        throw Algebra.Shape.Failure("@Finite applies to structs and enums")
                     }
-                    values = Type.Syntax.Properties(structure).fields.map { "self.\($0.name)" }
+                    values = Algebra.Shape.Syntax.Properties(structure).fields.map { "self.\($0.name)" }
                 } else {
                     values = variables
                 }
@@ -192,7 +192,7 @@
                     )
                 ]
             } catch {
-                throw Type.Failure("@Finite could not build its extension: \(error)")
+                throw Algebra.Shape.Failure("@Finite could not build its extension: \(error)")
             }
         }
     }

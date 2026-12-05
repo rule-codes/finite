@@ -31,7 +31,7 @@
         @inlinable
         public func index(_ i: Index, offsetBy distance: Int) -> Index {
             precondition(i.underlying.rawValue <= Element.count.rawValue, "Offset requires a valid enumeration index")
-            guard let position = try? i.underlying + Difference(distance),
+            guard let position = try? i.underlying + Difference(exactly: distance),
                 position.rawValue <= Element.count.rawValue
             else {
                 preconditionFailure("Offset lies outside the enumeration")
@@ -46,7 +46,7 @@
                     && limit.underlying.rawValue <= Element.count.rawValue,
                 "Limited offset requires valid enumeration indices"
             )
-            let offset = Difference(distance)
+            let offset = Difference(exactly: distance)
             let available = limit.underlying - i.underlying
             if distance >= 0 {
                 if i.underlying <= limit.underlying && offset > available { return nil }
