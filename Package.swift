@@ -24,6 +24,7 @@ let package = Package(
         .trait(name: "Syntax", description: "The @Finite macro, built with swift-syntax"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/diagnostic", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(
             url: "https://github.com/rule-codes/difference",
@@ -103,6 +104,7 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Diagnostic Test Support", package: "diagnostic"),
             ],
             path: "Tests/Finite Tests",
             resources: [.copy("Fixtures")]
