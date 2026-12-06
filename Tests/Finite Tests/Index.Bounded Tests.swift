@@ -19,9 +19,9 @@
 
             @Test
             func `memory layout matches Ordinal`() {
-                #expect(MemoryLayout<Index<Int>.Bounded<8>>.size == MemoryLayout<Ordinal>.size)
-                #expect(MemoryLayout<Index<Int>.Bounded<8>>.stride == MemoryLayout<Ordinal>.stride)
-                #expect(MemoryLayout<Index<Int>.Bounded<8>>.alignment == MemoryLayout<Ordinal>.alignment)
+                #expect(MemoryLayout<Index<Int>.Bounded<8>>.size == MemoryLayout<Ordinal::Ordinal>.size)
+                #expect(MemoryLayout<Index<Int>.Bounded<8>>.stride == MemoryLayout<Ordinal::Ordinal>.stride)
+                #expect(MemoryLayout<Index<Int>.Bounded<8>>.alignment == MemoryLayout<Ordinal::Ordinal>.alignment)
             }
 
             @Test
@@ -38,21 +38,21 @@
         struct `Bounded index bridges preserve valid positions` {
             @Test(arguments: [0, 1, 2, 3, 7])
             func `narrowing init returns Some for valid indices`(value: Int) {
-                let index: Index<Int> = Index(_unchecked: Ordinal(UInt(value)))
+                let index: Index<Int> = Index(_unchecked: Ordinal::Ordinal(UInt(value)))
                 let bounded: Index<Int>.Bounded<8>? = index.bounded()
                 #expect(bounded != nil)
             }
 
             @Test(arguments: [8, 9, 100])
             func `narrowing init returns nil for out-of-bounds`(value: Int) {
-                let index: Index<Int> = Index(_unchecked: Ordinal(UInt(value)))
+                let index: Index<Int> = Index(_unchecked: Ordinal::Ordinal(UInt(value)))
                 let bounded: Index<Int>.Bounded<8>? = index.bounded()
                 #expect(bounded == nil)
             }
 
             @Test(arguments: [0, 1, 2, 3, 7])
             func `widening init round-trips correctly`(value: Int) {
-                let index: Index<Int> = Index(_unchecked: Ordinal(UInt(value)))
+                let index: Index<Int> = Index(_unchecked: Ordinal::Ordinal(UInt(value)))
                 let bounded: Index<Int>.Bounded<8> = index.bounded()!
                 let roundTripped: Index<Int> = .init(bounded)
                 #expect(roundTripped == index)
@@ -60,7 +60,7 @@
 
             @Test(arguments: [0, 1, 2, 3, 7])
             func `map underlying produces same result as widening init`(value: Int) {
-                let index: Index<Int> = Index(_unchecked: Ordinal(UInt(value)))
+                let index: Index<Int> = Index(_unchecked: Ordinal::Ordinal(UInt(value)))
                 let bounded: Index<Int>.Bounded<8> = index.bounded()!
                 let viaInit: Index<Int> = .init(bounded)
                 let viaMap = bounded.map { $0.underlying }
@@ -124,7 +124,7 @@
             @Test
             func `narrowing with capacity 1 accepts only zero`() {
                 let zero: Index<Int> = Index(_unchecked: .zero)
-                let one: Index<Int> = Index(_unchecked: Ordinal(UInt(1)))
+                let one: Index<Int> = Index(_unchecked: Ordinal::Ordinal(UInt(1)))
                 let zeroBounded: Index<Int>.Bounded<1>? = zero.bounded()
                 let oneBounded: Index<Int>.Bounded<1>? = one.bounded()
                 #expect(zeroBounded != nil)

@@ -48,10 +48,12 @@
             return try Derivation.extensions(of: declaration, type: type).map { generated in
                 var result = generated
                 if var clause = result.inheritanceClause {
-                    let remaining = Array(clause.inheritedTypes.filter { item in
-                        guard let leaf = item.type.trimmedDescription.split(separator: ".").last else { return true }
-                        return !inherited.contains { $0 == leaf || $0.hasSuffix("." + leaf) }
-                    })
+                    let remaining = Array(
+                        clause.inheritedTypes.filter { item in
+                            guard let leaf = item.type.trimmedDescription.split(separator: ".").last else { return true }
+                            return !inherited.contains { $0 == leaf || $0.hasSuffix("." + leaf) }
+                        }
+                    )
                     clause.inheritedTypes = InheritedTypeListSyntax(
                         remaining.enumerated().map { index, item in
                             var item = item

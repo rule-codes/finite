@@ -129,10 +129,10 @@
         struct `Ordinal complements reflect their finite domains` {
             @Test
             func `complement mirrors position`() {
-                #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal(UInt(0))).complement() == 3)
-                #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal(UInt(1))).complement() == 2)
-                #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal(UInt(2))).complement() == 1)
-                #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal(UInt(3))).complement() == 0)
+                #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal::Ordinal(UInt(0))).complement() == 3)
+                #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal::Ordinal(UInt(1))).complement() == 2)
+                #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal::Ordinal(UInt(2))).complement() == 1)
+                #expect(Finite.Ordinal<4>.init(_unchecked: Ordinal::Ordinal(UInt(3))).complement() == 0)
             }
 
             @Test
@@ -209,7 +209,7 @@
 
             @Test(arguments: [0, 1, 2])
             func `Checked ordinal construction preserves every valid position`(value: Int) {
-                let ordinal: Finite.Ordinal<5>? = Finite.Ordinal(Ordinal(UInt(value)))
+                let ordinal: Finite.Ordinal<5>? = Finite.Ordinal(Ordinal::Ordinal(UInt(value)))
                 #expect(ordinal != nil)
                 #expect(ordinal == Finite.Ordinal(exactly: value)!)
             }
@@ -297,7 +297,7 @@
                 let ordinal: Finite.Ordinal<5> = .zero
                 #expect(
                     ObjectIdentifier(type(of: ordinal))
-                        != ObjectIdentifier(Tagged<Finite.Bound<5>, Ordinal>.self)
+                        != ObjectIdentifier(Tagged<Finite.Bound<5>, Ordinal::Ordinal>.self)
                 )
             }
 

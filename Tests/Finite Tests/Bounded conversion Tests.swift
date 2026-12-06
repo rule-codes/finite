@@ -27,7 +27,7 @@ extension Finite::Finite {
         @Test
         func `The compatibility initializer rejects an invalid conversion source`() async {
             await #expect(processExitsWith: .failure) {
-                let source = Finite.Ordinal<3>.init(_unchecked: Ordinal(UInt(3)))
+                let source = Finite.Ordinal<3>.init(_unchecked: Ordinal::Ordinal(UInt(3)))
                 print(source.underlying.rawValue)
             }
         }

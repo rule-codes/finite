@@ -32,7 +32,7 @@
             func `subscript returns correct element`(index: Int) throws {
                 let enumeration = Finite.Ordinal<5>.allCases
                 typealias I = Finite.Enumeration<Finite.Ordinal<5>>.Index
-                let position: I = .init(_unchecked: try Ordinal(index))
+                let position: I = .init(_unchecked: try Ordinal::Ordinal(index))
                 let element = enumeration[position]
                 #expect(element == Finite.Ordinal(exactly: index)!)
             }
@@ -192,14 +192,14 @@
             @Test(arguments: [0, 1, 2, 3, 4] as [UInt])
             func `element at returns value for valid index`(index: UInt) {
                 let enumeration = Finite.Ordinal<5>.allCases
-                let element = enumeration.element(at: Ordinal(index))
+                let element = enumeration.element(at: Ordinal::Ordinal(index))
                 #expect(element != nil)
             }
 
             @Test(arguments: [5, 10, 100] as [UInt])
             func `element at returns nil for invalid index`(index: UInt) {
                 let enumeration = Finite.Ordinal<5>.allCases
-                let element = enumeration.element(at: Ordinal(index))
+                let element = enumeration.element(at: Ordinal::Ordinal(index))
                 #expect(element == nil)
             }
         }

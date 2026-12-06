@@ -3,7 +3,7 @@ import Testing
 
 private func construct<E: Finite.Enumerable>(
     _ type: E.Type,
-    at ordinal: Ordinal
+    at ordinal: Ordinal::Ordinal
 ) -> E {
     E(_unchecked: (), ordinal: ordinal)
 }
@@ -20,7 +20,7 @@ extension Finite::Finite {
 
         @Test(arguments: [UInt(0), 1, 2, 3, UInt(Int.max), UInt.max])
         func `Checked ordinal construction rejects positions without signed narrowing`(position: UInt) {
-            let value = Finite.Ordinal<3>(Ordinal(position))
+            let value = Finite.Ordinal<3>(Ordinal::Ordinal(position))
             #expect(value?.underlying.rawValue == (position < 3 ? position : nil))
         }
 
@@ -36,19 +36,19 @@ extension Finite::Finite {
                 return issue.description == "Expectation failed: emptyInteger == nil (error)"
                     && emptyInteger?.underlying.rawValue == 0
             }
-            #expect(Finite.Ordinal<0>(Ordinal.zero) == nil)
+            #expect(Finite.Ordinal<0>(Ordinal::Ordinal.zero) == nil)
             typealias Negative = Finite.Ordinal<-3>
             let negativeIntegerIsNil = Negative(exactly: 0) == nil
-            let negativeOrdinalIsNil = Negative(Ordinal.zero) == nil
+            let negativeOrdinalIsNil = Negative(Ordinal::Ordinal.zero) == nil
             #expect(negativeIntegerIsNil)
             #expect(negativeOrdinalIsNil)
         }
 
         @Test(arguments: [0, 1, 2])
         func `Every retained constructor preserves valid positions`(position: Int) {
-            let expected = Ordinal(UInt(position))
+            let expected = Ordinal::Ordinal(UInt(position))
             let checked = Finite.Ordinal<3>(exactly: position)!
-            let compatibleInteger = Finite.Ordinal<3>(_unchecked: Ordinal(UInt(position)))
+            let compatibleInteger = Finite.Ordinal<3>(_unchecked: Ordinal::Ordinal(UInt(position)))
             let compatibleOrdinal = Finite.Ordinal<3>(_unchecked: expected)
             let literalInitializer = Finite.Ordinal<3>(integerLiteral: UInt(position))
             let enumerable = construct(Finite.Ordinal<3>.self, at: expected)
@@ -80,23 +80,23 @@ extension Finite::Finite {
             await #expect(processExitsWith: .failure) { [constructor = constructor as String] in
                 switch constructor {
                 case "integer":
-                    print(Finite.Ordinal<3>.init(_unchecked: Ordinal(UInt(3))).underlying.rawValue)
+                    print(Finite.Ordinal<3>.init(_unchecked: Ordinal::Ordinal(UInt(3))).underlying.rawValue)
 
                 case "ordinal":
-                    print(Finite.Ordinal<3>(_unchecked: Ordinal(3)).underlying.rawValue)
+                    print(Finite.Ordinal<3>(_unchecked: Ordinal::Ordinal(3)).underlying.rawValue)
 
                 case "literal":
                     let value: Finite.Ordinal<3> = 3
                     print(value.underlying.rawValue)
 
                 case "enumerable":
-                    print(construct(Finite.Ordinal<3>.self, at: Ordinal(3)).underlying.rawValue)
+                    print(construct(Finite.Ordinal<3>.self, at: Ordinal::Ordinal(3)).underlying.rawValue)
 
                 case "negativeInteger":
                     print(Finite.Ordinal<3>(exactly: -1)!.underlying.rawValue)
 
                 case "wideOrdinal":
-                    print(Finite.Ordinal<3>(_unchecked: Ordinal(UInt.max)).underlying.rawValue)
+                    print(Finite.Ordinal<3>(_unchecked: Ordinal::Ordinal(UInt.max)).underlying.rawValue)
 
                 case "wideLiteral":
                     print(Finite.Ordinal<3>(integerLiteral: UInt.max).underlying.rawValue)
@@ -137,10 +137,10 @@ extension Finite::Finite {
                 typealias Negative = Finite.Ordinal<-3>
                 switch constructor {
                 case "integer":
-                    print(Negative(_unchecked: Ordinal(UInt(0))).underlying.rawValue)
+                    print(Negative(_unchecked: Ordinal::Ordinal(UInt(0))).underlying.rawValue)
 
                 case "ordinal":
-                    print(Negative(_unchecked: Ordinal.zero).underlying.rawValue)
+                    print(Negative(_unchecked: Ordinal::Ordinal.zero).underlying.rawValue)
 
                 case "literal":
                     print((0 as Negative).underlying.rawValue)
@@ -189,7 +189,7 @@ extension Finite::Finite {
                 #expect(retagged.underlying == ordinal)
                 #expect(widened == mapped)
                 #expect(restored?.underlying == ordinal)
-                let outside: Index<Domain> = .init(Ordinal(3))
+                let outside: Index<Domain> = .init(Ordinal::Ordinal(3))
                 let rejected: Index<Domain>.Bounded<3>? = outside.bounded()
                 #expect(rejected == nil)
             }

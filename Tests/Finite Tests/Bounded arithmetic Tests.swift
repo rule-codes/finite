@@ -123,7 +123,7 @@ extension Finite::Finite {
         func `Constructing an ordinal for an empty domain is rejected`() async {
             await withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
                 await #expect(processExitsWith: .failure) {
-                    print(Finite.Ordinal<0>.init(_unchecked: Ordinal(UInt(0))).underlying.rawValue)
+                    print(Finite.Ordinal<0>.init(_unchecked: Ordinal::Ordinal(UInt(0))).underlying.rawValue)
                 }
             } when: {
                 !_isDebugAssertConfiguration()
@@ -146,7 +146,7 @@ extension Finite::Finite {
         @Test
         func `The compatibility initializer rejects the upper bound of its domain`() async {
             await #expect(processExitsWith: .failure) {
-                print(Finite.Ordinal<2>.init(_unchecked: Ordinal(UInt(2))).underlying.rawValue)
+                print(Finite.Ordinal<2>.init(_unchecked: Ordinal::Ordinal(UInt(2))).underlying.rawValue)
             }
         }
     }

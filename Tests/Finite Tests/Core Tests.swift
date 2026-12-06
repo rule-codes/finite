@@ -9,7 +9,7 @@ extension Finite::Finite {
             #expect(values.count == 3)
             #expect(values.map { $0.underlying.rawValue } == [0, 1, 2])
             #expect(values.reversed().map { $0.underlying.rawValue } == [2, 1, 0])
-            #expect(values.element(at: Ordinal(UInt(bitPattern: 3))) == nil)
+            #expect(values.element(at: Ordinal::Ordinal(UInt(bitPattern: 3))) == nil)
             #if !Tagged
                 #expect(values[1].underlying.rawValue == 1)
             #endif
@@ -28,7 +28,7 @@ extension Finite::Finite {
                                 || distance < 0 && limit <= start && result < limit
                             guard (0...10).contains(result) || crossesLimit else { continue }
                             #expect(
-                                values.index(Ordinal(UInt(start)), offsetBy: distance, limitedBy: Ordinal(UInt(limit)))
+                                values.index(Ordinal::Ordinal(UInt(start)), offsetBy: distance, limitedBy: Ordinal::Ordinal(UInt(limit)))
                                     .map { Int($0.rawValue) } == reference.index(start, offsetBy: distance, limitedBy: limit)
                             )
                         }
