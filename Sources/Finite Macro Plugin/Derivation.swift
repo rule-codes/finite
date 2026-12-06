@@ -4,14 +4,21 @@
     public import Algebra_Shape_Macro_Support
 
     public enum Derivation {
-        private struct Alternative {
+    }
+
+    extension Derivation {
+        fileprivate struct Alternative {
             let name: String?
             let labels: [String?]
             let types: [String]
-            var cardinality: String { types.isEmpty ? "Swift.UInt(1)" : "Finite::Finite.Cardinality.product([" + types.map { "\($0).count.rawValue" }.joined(separator: ", ") + "])" }
         }
-        // Construction must be a bijection with the stored coordinates. Accept the
-        // synthesized initializer or an explicit, effect-free fieldwise initializer.
+    }
+
+    extension Derivation.Alternative {
+        var cardinality: String { types.isEmpty ? "Swift.UInt(1)" : "Finite::Finite.Cardinality.product([" + types.map { "\($0).count.rawValue" }.joined(separator: ", ") + "])" }
+    }
+
+    extension Derivation {
         private static func constructionLabels(
             _ structure: StructDeclSyntax,
             properties: Algebra.Shape.Syntax.Properties
@@ -88,8 +95,6 @@
             let cardinalities = alternatives.map(\.cardinality)
             let isEnumeration = declaration.is(EnumDeclSyntax.self)
             let isNullarySum = isEnumeration && alternatives.allSatisfy { $0.types.isEmpty }
-            // Resolve unit sums and singleton sums while generating code. In
-            // particular, field-index enums need no runtime cardinal arithmetic.
             let count =
                 isNullarySum
                 ? "Swift.UInt(\(alternatives.count))"
@@ -113,8 +118,6 @@
                 } else {
                     values = variables
                 }
-                // Keep syntax depth constant for wide products. Nested Horner
-                // expressions can exhaust the parser before a macro is typechecked.
                 let steps = values.enumerated().map { pair in
                     "rank = rank * \(alternative.types[pair.offset]).count.rawValue + \(pair.element).ordinal.rawValue"
                 }.joined(separator: "\n")

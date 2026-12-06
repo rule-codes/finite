@@ -12,17 +12,12 @@
             .init(
                 identity: Element(_unchecked: (), ordinal: .zero),
                 combining: { lhs, rhs in
-
-                    let modulus = Element.count.rawValue
-
-                    let sum = (lhs.ordinal.rawValue + rhs.ordinal.rawValue) % modulus
-                    return Element(_unchecked: (), ordinal: Ordinal(sum))
+                    let sum = (lhs.ordinal + Cardinal(rhs.ordinal)) % Element.count
+                    return Element(_unchecked: (), ordinal: sum)
                 },
                 inverting: { value in
-
-                    let modulus = Element.count.rawValue
-
-                    let inverse = (modulus - value.ordinal.rawValue) % modulus
+                    guard value.ordinal > .zero else { return value }
+                    let inverse = Element.count.subtract.saturating(Cardinal(value.ordinal))
                     return Element(_unchecked: (), ordinal: Ordinal(inverse))
                 }
             )

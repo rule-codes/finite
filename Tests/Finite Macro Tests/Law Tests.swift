@@ -18,14 +18,14 @@
     @Finite private enum Empty {}
     @Finite private struct Unit {}
     @Finite private struct Generic<Value: Finite.Enumerable> { let value: Value }
-    @Test func sumsAndProductsHaveExpectedCardinalityAndBijections() {
+    @Test func `Sums and products have expected cardinality and bijections`() {
         #expect(Bit.count.rawValue == 2)
         #expect(Bits.count.rawValue == 4)
         #expect(Choice.count.rawValue == 7)
         #expect(Empty.count.rawValue == 0)
         #expect(Unit.count.rawValue == 1)
         #expect(Generic<Bit>.count.rawValue == 2)
-        (0..<Choice.count.rawValue).forEach { rank in
+        for rank in (0..<Choice.count.rawValue) {
             let value = Choice(Ordinal(rank))
             #expect(value?.ordinal.rawValue == rank)
         }
@@ -36,14 +36,14 @@
         #expect(Unit.allCases.count == 1)
         #expect(Finite.Cardinality.product([UInt.max, UInt.max, 0]) == 0)
     }
-    @Test func declarationOrderIsStableWithinTheChosenSchema() {
+    @Test func `Declaration order is stable within the chosen schema`() {
         #expect(Choice.unit.ordinal.rawValue == 0)
         #expect(Choice.single(.zero).ordinal.rawValue == 1)
         #expect(Choice.single(.one).ordinal.rawValue == 2)
         #expect(Choice.pair(left: .one, right: .zero).ordinal.rawValue == 5)
     }
 
-    @Test func cardinalArithmeticRejectsOverflowWithoutWrapping() {
+    @Test func `Cardinal arithmetic rejects overflow without wrapping`() {
         #expect(Finite.Cardinality.product(exactly: [UInt.max, 2]) == nil)
         #expect(Finite.Cardinality.sum(exactly: [UInt.max, 1]) == nil)
         #expect(Finite.Cardinality.product(exactly: []) == 1)
@@ -63,7 +63,7 @@
     private final class Unconstrained {}
     @Finite private struct Phantom<Marker> { let value: Bool }
 
-    @Test func standardLibraryLeavesAndExplicitFieldwiseConstruction() {
+    @Test func `Standard library leaves and explicit fieldwise construction`() {
         #expect(Array(Bool.allCases) == [false, true])
         #expect(Array(Bool?.allCases) == [nil, false, true])
         #expect(Questions.count.rawValue == 9)
@@ -79,7 +79,7 @@
     }
     @Finite private struct Maybe<Value> { let value: Value? }
 
-    @Test func optionalPayloadsComposeInSumsAndGenericProducts() {
+    @Test func `Optional payloads compose in sums and generic products`() {
         #expect(OptionalChoice.count.rawValue == 10)
         #expect(OptionalChoice.allCases.allSatisfy { OptionalChoice($0.ordinal) == $0 })
         #expect(Maybe<Bool>.count.rawValue == 3)
@@ -91,7 +91,7 @@
 
     @Finite private enum NativeCases: CaseIterable { case first, second }
 
-    @Test func nativeConformancesPreserveSynthesizedConstruction() {
+    @Test func `Native conformances preserve synthesized construction`() {
         #expect(NativeFields(value: true).ordinal.rawValue == 1)
         #expect(NativeFields.allCases.count == 2)
         #expect(NativeCases.count.rawValue == 2)
@@ -119,7 +119,7 @@
         let field18: Bool?
     }
 
-    @Test func wideProductsPreserveRankWithoutDeeplyNestedSyntax() {
+    @Test func `Wide products preserve rank without deeply nested syntax`() {
         #expect(WideProduct.count.rawValue == 1_162_261_467)
         for rank: UInt in [0, 1, 3, 581_130_733, 1_162_261_466] {
             #expect(WideProduct(Ordinal(rank))?.ordinal.rawValue == rank)

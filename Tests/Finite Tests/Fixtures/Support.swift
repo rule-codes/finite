@@ -1,8 +1,8 @@
 import Finite
 
-enum CapacityThree: Finite.Capacity {}
+enum Three: Finite.Capacity {}
 
-extension CapacityThree {
+extension Three {
     static var capacity: Cardinal { 3 }
 }
 

@@ -11,7 +11,7 @@
         "struct Invalid { let value: Bool = true }",
         "indirect enum Invalid { case next(Invalid) }",
     ])
-    func rejectsStructuresWithoutTheRequiredFiniteConstruction(source: String) throws {
+    func `Rejects structures without the required finite construction`(source: String) throws {
         let declaration = try #require(Parser.parse(source: source).statements.first?.item.as(DeclSyntax.self))
         #expect(throws: (any Swift.Error).self) {
             if let structure = declaration.as(StructDeclSyntax.self) {

@@ -55,7 +55,7 @@
                     clause.inheritedTypes = InheritedTypeListSyntax(
                         remaining.enumerated().map { index, item in
                             var item = item
-                            item.trailingComma = index + 1 == remaining.count ? nil : .commaToken(trailingTrivia: .space)
+                            item.trailingComma = index == remaining.indices.last ? nil : .commaToken(trailingTrivia: .space)
                             return item
                         }
                     )

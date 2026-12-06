@@ -1,5 +1,5 @@
 import Finite
 
 func proof() {
-    requireEnumerable(Tagged<CapacityThree, Ordinal>.self)
+    requireEnumerable(Tagged<Three, Ordinal>.self)
 }

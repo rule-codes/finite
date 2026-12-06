@@ -1,7 +1,7 @@
 import Finite
 
 func proof() {
-    let arbitrary: Tagged<CapacityThree, Ordinal> = .init(Ordinal(99))
+    let arbitrary: Tagged<Three, Ordinal> = .init(Ordinal(99))
     guard let checked = Finite.Ordinal<3>(Ordinal(2)) else {
         preconditionFailure("Ordinal 2 is within 0..<3")
     }

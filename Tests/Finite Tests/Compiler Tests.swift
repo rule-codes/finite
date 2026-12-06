@@ -13,6 +13,51 @@
                 let emittedObject: Bool
                 let signalled: Bool
             }
+
+            private static func rejection(named name: String) throws -> String {
+                let compilation = try emit(named: name)
+                try #require(!compilation.signalled, Comment(rawValue: compilation.diagnostic))
+                try #require(compilation.status != 0, "Fixture unexpectedly emitted successfully")
+                return compilation.diagnostic
+            }
+
+            private static func emit(named name: String) throws -> Compilation {
+                let manager = FileManager.default
+                let products = try Compiler.Products(holding: "Finite", above: Bundle.module)
+                let fixtures = try #require(Bundle.module.resourceURL).appendingPathComponent("Fixtures")
+                let fixture = fixtures.appendingPathComponent(name)
+                try #require(manager.fileExists(atPath: fixture.path))
+                let support = fixtures.appendingPathComponent("Support.swift")
+                try #require(manager.fileExists(atPath: support.path))
+
+                let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+                defer { try? manager.removeItem(at: directory) }
+                let object = directory.appendingPathComponent("Proof.o")
+
+                #if DEBUG
+                    let optimization = "-Onone"
+                #else
+                    let optimization = "-O"
+                #endif
+
+                let run = try Compiler.run(
+                    [
+                        "-c", "-whole-module-optimization", "-parse-as-library", optimization,
+                        "-swift-version", "6",
+                        "-enable-experimental-feature", "Lifetimes",
+                        "-module-name", "Proof",
+                    ] + products.search + [support.path, fixture.path] + ["-o", object.path],
+                    timeout: .seconds(90)
+                )
+                try #require(run.resolved, Comment(rawValue: run.output))
+                return Compilation(
+                    status: run.status,
+                    diagnostic: run.output,
+                    emittedObject: manager.fileExists(atPath: object.path),
+                    signalled: run.signalled
+                )
+            }
         }
     }
 
@@ -29,13 +74,13 @@
         @Test
         func `Capacity metadata does not confer finite enumeration on a tagged ordinal`() throws {
             let diagnostic = try Self.rejection(named: "Capacity Tagged Enumerable.swift")
-            #expect(diagnostic.contains("'Tagged<CapacityThree, Ordinal>' conform to 'Finite.Enumerable'"))
+            #expect(diagnostic.contains("'Tagged<Three, Ordinal>' conform to 'Finite.Enumerable'"))
         }
 
         @Test
         func `Capacity metadata does not make tagged ordinals CaseIterable`() throws {
             let diagnostic = try Self.rejection(named: "Capacity Tagged CaseIterable.swift")
-            #expect(diagnostic.contains("'Tagged<CapacityThree, Ordinal>' conform to 'CaseIterable'"))
+            #expect(diagnostic.contains("'Tagged<Three, Ordinal>' conform to 'CaseIterable'"))
         }
 
         @Test
@@ -99,51 +144,6 @@
                 #expect(compilation.status == 0, Comment(rawValue: compilation.diagnostic))
                 #expect(compilation.emittedObject)
             #endif
-        }
-
-        private static func rejection(named name: String) throws -> String {
-            let compilation = try emit(named: name)
-            try #require(!compilation.signalled, Comment(rawValue: compilation.diagnostic))
-            try #require(compilation.status != 0, "Fixture unexpectedly emitted successfully")
-            return compilation.diagnostic
-        }
-
-        private static func emit(named name: String) throws -> Compilation {
-            let manager = FileManager.default
-            let products = try Compiler.Products(holding: "Finite", above: Bundle.module)
-            let fixtures = try #require(Bundle.module.resourceURL).appendingPathComponent("Fixtures")
-            let fixture = fixtures.appendingPathComponent(name)
-            try #require(manager.fileExists(atPath: fixture.path))
-            let support = fixtures.appendingPathComponent("Support.swift")
-            try #require(manager.fileExists(atPath: support.path))
-
-            let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-            try manager.createDirectory(at: directory, withIntermediateDirectories: true)
-            defer { try? manager.removeItem(at: directory) }
-            let object = directory.appendingPathComponent("Proof.o")
-
-            #if DEBUG
-                let optimization = "-Onone"
-            #else
-                let optimization = "-O"
-            #endif
-
-            let run = try Compiler.run(
-                [
-                    "-c", "-whole-module-optimization", "-parse-as-library", optimization,
-                    "-swift-version", "6",
-                    "-enable-experimental-feature", "Lifetimes",
-                    "-module-name", "Proof",
-                ] + products.search + [support.path, fixture.path] + ["-o", object.path],
-                timeout: .seconds(90)
-            )
-            try #require(run.resolved, Comment(rawValue: run.output))
-            return Compilation(
-                status: run.status,
-                diagnostic: run.output,
-                emittedObject: manager.fileExists(atPath: object.path),
-                signalled: run.signalled
-            )
         }
     }
 #endif

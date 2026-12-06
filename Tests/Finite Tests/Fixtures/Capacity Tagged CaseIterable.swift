@@ -1,5 +1,5 @@
 import Finite
 
 func proof() {
-    requireCaseIterable(Tagged<CapacityThree, Ordinal>.self)
+    requireCaseIterable(Tagged<Three, Ordinal>.self)
 }
