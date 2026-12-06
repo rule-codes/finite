@@ -304,14 +304,14 @@
             @Test
             func `underlying is Ordinal`() {
                 let ordinal: Finite.Ordinal<5> = 3
-                let raw: Ordinal = ordinal.underlying
+                let raw: Ordinal::Ordinal = ordinal.underlying
                 #expect(raw == 3)
             }
 
             @Test
             func `The position view preserves the stored ordinal`() {
                 let ordinal: Finite.Ordinal<5> = 3
-                let position: Ordinal = ordinal.position
+                let position: Ordinal::Ordinal = ordinal.position
                 #expect(position == 3)
             }
         }
