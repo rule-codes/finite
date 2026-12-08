@@ -1,8 +1,0 @@
-description: "Compile-time-bounded finite types, including bounded ordinals, bounds-checked indices, and enumerable finite case sets, for Swift."
-topics:
-  - primitives
-  - finite
-homepage: "https://rule.codes"
-readme:
-  family: E
-class: atom
