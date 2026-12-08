@@ -27,7 +27,11 @@
                 #expect(Finite.Ordinal<3>.capacity() == 3)
                 #expect(Finite.Ordinal<10>.capacity() == 10)
                 #expect(Finite.Ordinal<1>.capacity() == 1)
-                #expect(Finite.Ordinal<0>.capacity() == 0)
+                withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
+                    #expect(Finite.Ordinal<0>.capacity() == 0)
+                } when: {
+                    !_isDebugAssertConfiguration()
+                }
             }
 
             @Test

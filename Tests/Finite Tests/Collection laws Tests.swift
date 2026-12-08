@@ -19,17 +19,21 @@
         struct `Finite enumeration obeys collection index laws` {
             @Test
             func `An empty enumeration contains no values and retains its end index`() {
-                let enumeration = Finite.Ordinal<0>.allCases
-                #expect(enumeration.count == 0)
-                #expect(enumeration.isEmpty)
-                #expect(enumeration.startIndex == enumeration.endIndex)
-                #expect(enumeration.element(at: Ordinal::Ordinal(UInt(bitPattern: 0))) == nil)
-                #expect(enumeration.index(enumeration.endIndex, offsetBy: 0) == enumeration.endIndex)
-                #expect(enumeration.index(enumeration.endIndex, offsetBy: 1, limitedBy: enumeration.endIndex) == nil)
-                #expect(enumeration.index(enumeration.endIndex, offsetBy: -1, limitedBy: enumeration.endIndex) == nil)
-                var iterator = enumeration.makeIterator()
-                #expect(iterator.next() == nil)
-                #expect(iterator.next() == nil)
+                withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
+                    let enumeration = Finite.Ordinal<0>.allCases
+                    #expect(enumeration.count == 0)
+                    #expect(enumeration.isEmpty)
+                    #expect(enumeration.startIndex == enumeration.endIndex)
+                    #expect(enumeration.element(at: Ordinal::Ordinal(UInt(bitPattern: 0))) == nil)
+                    #expect(enumeration.index(enumeration.endIndex, offsetBy: 0) == enumeration.endIndex)
+                    #expect(enumeration.index(enumeration.endIndex, offsetBy: 1, limitedBy: enumeration.endIndex) == nil)
+                    #expect(enumeration.index(enumeration.endIndex, offsetBy: -1, limitedBy: enumeration.endIndex) == nil)
+                    var iterator = enumeration.makeIterator()
+                    #expect(iterator.next() == nil)
+                    #expect(iterator.next() == nil)
+                } when: {
+                    !_isDebugAssertConfiguration()
+                }
             }
 
             @Test
