@@ -1,6 +1,6 @@
 # finite
 
-Use this package when a type has finitely many values and you want to number them, enumerate them all, or move between a value and its position. Attach `@Finite` from the `Finite Macro` product, with the trait `Syntax` on, to a struct or enum whose stored parts are finite, or conform by hand to `Finite.Enumerable`. For a position bounded by a compile-time size, use `Finite.Ordinal<N>`. For a position with no upper bound, use `Ordinal` from swift-ordinal.
+Use this package when a type has finitely many values and you want to number them, enumerate them all, or move between a value and its position. Attach `@Finite` from the `Finite Macro` product, with the trait `Syntax` on, to a struct or enum whose stored parts are finite, or conform by hand to `Finite.Enumerable`. For a position bounded by a compile-time size, use `Finite.Ordinal<N>`. For a position with no upper bound, use `Ordinal` from ordinal.
 
 ## Laws
 
