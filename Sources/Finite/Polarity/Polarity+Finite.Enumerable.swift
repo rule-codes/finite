@@ -4,7 +4,6 @@
     public import Ordinal
 
     extension Polarity: Finite.Enumerable {
-        /// Positive is ordinal zero; negative is ordinal one. Zero has no polarity.
         @inlinable
         public static var count: Cardinal { Cardinal(UInt(2)) }
 
