@@ -238,5 +238,25 @@
         func `Finite::Finite.Enumeration.Iterator.next()`() {
             Self.record("Finite::Finite.Enumeration.Iterator.next()", expected: 0) { Benchmark.consume(Self.next()) }
         }
+
+        static let taggedBounded = Tagged<Suit, Finite.Ordinal<6>>(_unchecked: Self.three)
+        static let taggedOrdinal = Tagged<Suit, Ordinal>(_unchecked: Ordinal(UInt(3)))
+
+        @Test
+        func `Tagged::Tagged.init(_:)`() {
+            Self.record("Tagged::Tagged.init(_:)", expected: 0) { Benchmark.consume(Tagged<Suit, Ordinal>(Self.taggedBounded)) }
+        }
+
+        @Test
+        func `Tagged::Tagged.bounded()`() {
+            Self.record("Tagged::Tagged.bounded()", expected: 0) {
+                Benchmark.consume(Self.taggedOrdinal.bounded() as Tagged<Suit, Finite.Ordinal<6>>?)
+            }
+        }
+
+        @Test
+        func `Algebra.Group.cyclic`() {
+            Self.record("Algebra.Group.cyclic", expected: 0) { Benchmark.consume(Algebra.Group<Suit>.cyclic) }
+        }
     }
 #endif
