@@ -1,7 +1,7 @@
 #if Syntax
     public import SwiftSyntax
     import SwiftSyntaxBuilder
-    public import Algebra_Shape_Macro_Support
+    public import Algebra_Shape_Syntax
 
     public enum Derivation {
     }
