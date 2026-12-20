@@ -4,7 +4,7 @@ import Testing
 extension Finite::Finite {
     @Suite
     struct `Bounded ordinals preserve their domains through arithmetic` {
-        @Test(arguments: ["offset", "clamp", "decompose", "compose"])
+        @Test(.timeLimit(.minutes(1)), arguments: ["offset", "clamp", "decompose", "compose"])
         func `Unrepresentable intermediate arithmetic returns the declared result`(operation: String) async {
             await #expect(processExitsWith: .success) { [operation = operation as String] in
                 let value = Finite.Ordinal<2>(exactly: 1)!
@@ -119,7 +119,7 @@ extension Finite::Finite {
             #expect(negativeIsNil)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Constructing an ordinal for an empty domain is rejected`() async {
             await withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
                 await #expect(processExitsWith: .failure) {
@@ -143,7 +143,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `The compatibility initializer rejects the upper bound of its domain`() async {
             await #expect(processExitsWith: .failure) {
                 print(Finite.Ordinal<2>.init(_unchecked: Ordinal::Ordinal(UInt(2))).underlying.rawValue)

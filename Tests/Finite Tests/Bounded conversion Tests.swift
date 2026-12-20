@@ -15,7 +15,7 @@ extension Finite::Finite {
             #expect(restored == source)
         }
 
-        @Test(arguments: [0, 4])
+        @Test(.timeLimit(.minutes(1)), arguments: [0, 4])
         func `Injection rejects a smaller destination even when one value would fit`(position: Int) async {
             await #expect(processExitsWith: .failure) { [position = position as Int] in
                 let source = Finite.Ordinal<5>(exactly: position)!
@@ -24,7 +24,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `The compatibility initializer rejects an invalid conversion source`() async {
             await #expect(processExitsWith: .failure) {
                 let source = Finite.Ordinal<3>.init(_unchecked: Ordinal::Ordinal(UInt(3)))
@@ -43,7 +43,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Projection into a negative bound returns no ordinal`() async {
             await #expect(processExitsWith: .success) {
                 let source = Finite.Ordinal<3>(exactly: 1)!

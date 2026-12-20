@@ -44,14 +44,18 @@
             in context: some MacroExpansionContext
         ) throws(Algebra.Shape.Failure) -> [ExtensionDeclSyntax] {
             guard !inlineMembers(declaration) else { return [] }
-            let inherited = declaration.inheritanceClause?.inheritedTypes.map { $0.type.trimmedDescription } ?? []
+            let inherited = Set(
+                declaration.inheritanceClause?.inheritedTypes.compactMap {
+                    $0.type.trimmedDescription.split(separator: ".").last.map(String.init)
+                } ?? []
+            )
             return try Derivation.extensions(of: declaration, type: type).map { generated in
                 var result = generated
                 if var clause = result.inheritanceClause {
                     let remaining = Array(
                         clause.inheritedTypes.filter { item in
                             guard let leaf = item.type.trimmedDescription.split(separator: ".").last else { return true }
-                            return !inherited.contains { $0 == leaf || $0.hasSuffix("." + leaf) }
+                            return !inherited.contains(String(leaf))
                         }
                     )
                     clause.inheritedTypes = InheritedTypeListSyntax(

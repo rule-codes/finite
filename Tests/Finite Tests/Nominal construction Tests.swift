@@ -70,10 +70,13 @@ extension Finite::Finite {
             #expect(Finite.Ordinal<7>(exactly: 7) == nil)
         }
 
-        @Test(arguments: [
-            "integer", "ordinal", "literal", "enumerable", "negativeInteger",
-            "wideOrdinal", "wideLiteral", "boundedIndexLiteral",
-        ])
+        @Test(
+            .timeLimit(.minutes(1)),
+            arguments: [
+                "integer", "ordinal", "literal", "enumerable", "negativeInteger",
+                "wideOrdinal", "wideLiteral", "boundedIndexLiteral",
+            ]
+        )
         func `Nonfailable public constructors reject positions outside the domain`(
             constructor: String
         ) async {
@@ -113,7 +116,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Zero requires a nonempty bounded domain`() async {
             let valid: Finite.Ordinal<1> = .zero
             #expect(valid.underlying == 0)
@@ -129,7 +132,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test(arguments: ["integer", "ordinal", "literal", "enumerable", "zero"])
+        @Test(.timeLimit(.minutes(1)), arguments: ["integer", "ordinal", "literal", "enumerable", "zero"])
         func `Nonfailable construction cannot produce an ordinal for a negative domain`(
             constructor: String
         ) async {

@@ -85,7 +85,7 @@
                 #expect(middle.reversed().map(\.underlying.rawValue) == [5, 4, 3, 2])
             }
 
-            @Test(arguments: ["count", "positive-distance", "subscript", "after", "before", "offset"])
+            @Test(.timeLimit(.minutes(1)), arguments: ["count", "positive-distance", "subscript", "after", "before", "offset"])
             func `Invalid collection operations fail without manufacturing values`(operation: String) async {
                 await #expect(processExitsWith: .failure) { [operation = operation as String] in
                     let wide = WideElement.allCases
@@ -119,7 +119,7 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Large valid indices preserve signed distance and offset direction`() async {
                 await #expect(processExitsWith: .success) {
                     let enumeration = WideElement.allCases
