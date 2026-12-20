@@ -19,3 +19,4 @@ Use this package when a type has finitely many values and you want to number the
 - `Finite.Ordinal.successor()` and `Finite.Ordinal.predecessor()` return nil past either end, and so does `Finite.Ordinal.offset(by:)`. `Finite.Ordinal.clamped(offsetBy:)` stops at the first or last position.
 - `Finite.Ordinal.injected()` traps when the destination is smaller than the source. `Finite.Ordinal.projected()` returns nil when the position does not fit.
 - `Finite.Ordinal.decomposed()` and `Finite.Ordinal.composed(row:column:)` use row-major order and return nil unless rows times columns equals N.
+- Under the trait `Tagged`, a `Tagged` value over a finite type has `first` at ordinal zero and `last` at ordinal count minus one. Both trap when the finite type has no values.
