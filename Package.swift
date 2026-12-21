@@ -67,18 +67,18 @@ let package = Package(
             dependencies: [
                 .target(name: "Finite Macro Plugin"),
                 .target(name: "Finite"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Syntax"])),
+                .product(name: "Ordinal", package: "ordinal", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .macro(
             name: "Finite Macro Plugin",
             dependencies: [
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "Algebra Shape Syntax", package: "algebra"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
+                .product(name: "Algebra Shape Syntax", package: "algebra", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .target(
