@@ -11,5 +11,5 @@ extension Finite::Finite {
 extension Finite::Finite.Bound: Finite::Finite.Capacity {
 
     @inlinable
-    public static var capacity: Cardinal::Cardinal { Cardinal::Cardinal(UInt(N)) }
+    public static var capacity: Cardinal::Cardinal { Cardinal::Cardinal(UInt(N > 0 ? N : 0)) }
 }

@@ -10,6 +10,10 @@
         "struct Invalid { let value: Bool; init(value: Bool) { precondition(value); self.value = value } }",
         "struct Invalid { let value: Bool = true }",
         "indirect enum Invalid { case next(Invalid) }",
+        "indirect enum Invalid { case z; case a(Other) }",
+        "enum Invalid { case z; indirect case a(Other) }",
+        "struct Invalid { let value: Bool; #if true\n init(value: Bool) { self.value = !value } \n#endif }",
+        "struct Invalid { @Inverted var value: Bool }",
     ])
     func `Rejects structures without the required finite construction`(source: String) throws {
         let declaration = try #require(Parser.parse(source: source).statements.first?.item.as(DeclSyntax.self))

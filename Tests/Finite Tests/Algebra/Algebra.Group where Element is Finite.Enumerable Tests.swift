@@ -1,11 +1,25 @@
 #if Algebra
     import Algebra
     import Finite
+    import Ordinal
     import Testing
+
+    private struct Huge: Finite.Enumerable, Equatable {
+        static var count: Cardinal { Cardinal(UInt.max) }
+        let ordinal: Ordinal
+        init(_unchecked: Void, ordinal: Ordinal) { self.ordinal = ordinal }
+    }
 
     extension Finite::Finite {
         @Suite
         struct `Algebra.Group where Element is Finite.Enumerable Tests` {
+
+            @Test
+            func `the cyclic group of the largest domain combines without overflow`() {
+                let group = Algebra.Group<Huge>.cyclic
+                let last = Huge(_unchecked: (), ordinal: Ordinal::Ordinal(UInt.max - 1))
+                #expect(group(last, last) == Huge(_unchecked: (), ordinal: Ordinal::Ordinal(UInt.max - 2)))
+            }
 
             @Test
             func `the cyclic group adds positions modulo the count and inverts every value`() throws {

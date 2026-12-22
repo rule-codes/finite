@@ -19,12 +19,61 @@
     }
 
     extension Derivation {
+        private static func hasConditionalInitializer(_ members: MemberBlockItemListSyntax) -> Bool {
+            members.contains { member in
+                guard let condition = member.decl.as(IfConfigDeclSyntax.self) else { return false }
+                return condition.clauses.contains { clause in
+                    guard case .decls(let nested) = clause.elements else { return false }
+                    return nested.contains { $0.decl.is(InitializerDeclSyntax.self) } || hasConditionalInitializer(nested)
+                }
+            }
+        }
+
+        private static func hasAttributedStoredProperty(_ members: MemberBlockItemListSyntax) -> Bool {
+            members.contains { member in
+                if let condition = member.decl.as(IfConfigDeclSyntax.self) {
+                    return condition.clauses.contains { clause in
+                        guard case .decls(let nested) = clause.elements else { return false }
+                        return hasAttributedStoredProperty(nested)
+                    }
+                }
+                guard let variable = member.decl.as(VariableDeclSyntax.self), !variable.attributes.isEmpty,
+                    !variable.modifiers.contains(where: { $0.name.tokenKind == .keyword(.static) })
+                else { return false }
+                return variable.bindings.contains { binding in
+                    guard let block = binding.accessorBlock else { return true }
+                    guard case .accessors(let accessors) = block.accessors else { return false }
+                    return accessors.allSatisfy { ["willSet", "didSet"].contains($0.accessorSpecifier.text) }
+                }
+            }
+        }
+
+        private static func access(of declaration: some DeclGroupSyntax, in enclosing: [Syntax]) -> String {
+            let declared = Algebra.Shape.Syntax.Recursion.access(of: declaration)
+            let restricted = declaration.modifiers.contains { ["internal", "fileprivate", "private"].contains($0.name.text) }
+            guard declared.isEmpty, !restricted, let outer = enclosing.first?.as(ExtensionDeclSyntax.self) else { return declared }
+            for modifier in outer.modifiers {
+                switch modifier.name.text {
+                case "public", "package": return modifier.name.text + " "
+                case "fileprivate", "private": return "fileprivate "
+                default: continue
+                }
+            }
+            return declared
+        }
+
         private static func constructionLabels(
             _ structure: StructDeclSyntax,
             properties: Algebra.Shape.Syntax.Properties
         ) throws(Algebra.Shape.Failure) -> [String?] {
             guard !properties.fields.contains(where: { !$0.isMutable && $0.initial != nil }) else {
                 throw Algebra.Shape.Failure("@Finite cannot enumerate initialized constant fields")
+            }
+            guard !hasConditionalInitializer(structure.memberBlock.members) else {
+                throw Algebra.Shape.Failure("@Finite cannot check an initializer inside `#if`")
+            }
+            guard !hasAttributedStoredProperty(structure.memberBlock.members) else {
+                throw Algebra.Shape.Failure("@Finite cannot enumerate a stored property with an attribute or property wrapper")
             }
             guard properties.hasCustomInitializer else { return properties.fields.map { $0.name } }
             for member in structure.memberBlock.members {
@@ -53,20 +102,29 @@
             }
             throw Algebra.Shape.Failure("@Finite requires synthesized or direct fieldwise construction; validating or normalizing initializers need an explicit finite witness")
         }
-        public static func extensions(of declaration: some DeclGroupSyntax, type: some TypeSyntaxProtocol) throws(Algebra.Shape.Failure) -> [ExtensionDeclSyntax] {
+        public static func extensions(
+            of declaration: some DeclGroupSyntax,
+            type: some TypeSyntaxProtocol,
+            enclosing: [Syntax] = []
+        ) throws(Algebra.Shape.Failure) -> [ExtensionDeclSyntax] {
             let alternatives: [Alternative]
             let generics: [String]
-            let name: String
             if let structure = declaration.as(StructDeclSyntax.self) {
                 let properties = Algebra.Shape.Syntax.Properties(structure)
                 guard properties.diagnostics.isEmpty else { throw Algebra.Shape.Failure(properties.diagnostics.joined(separator: "; ")) }
                 let labels = try constructionLabels(structure, properties: properties)
                 alternatives = [.init(name: nil, labels: labels, types: properties.fields.map { $0.type.trimmedDescription })]
                 generics = structure.genericParameterClause?.parameters.map(\.name.text) ?? []
-                name = structure.name.text
             } else if let enumeration = declaration.as(EnumDeclSyntax.self) {
                 guard enumeration.inheritanceClause?.inheritedTypes.allSatisfy({ !["String", "Int", "UInt", "~Copyable", "~Escapable"].contains($0.type.trimmedDescription) }) ?? true else {
                     throw Algebra.Shape.Failure("@Finite requires a Copyable, Escapable sum without raw values")
+                }
+                guard !enumeration.modifiers.contains(where: { $0.name.tokenKind == .keyword(.indirect) }),
+                    !enumeration.memberBlock.members.contains(where: { member in
+                        member.decl.as(EnumCaseDeclSyntax.self)?.modifiers.contains { $0.name.tokenKind == .keyword(.indirect) } ?? false
+                    })
+                else {
+                    throw Algebra.Shape.Failure("@Finite does not derive cardinality for recursive types")
                 }
                 alternatives = Algebra.Shape.Syntax.Recursion.elements(of: enumeration).map { item in
                     .init(
@@ -76,14 +134,8 @@
                     )
                 }
                 generics = enumeration.genericParameterClause?.parameters.map(\.name.text) ?? []
-                name = enumeration.name.text
             } else {
                 throw Algebra.Shape.Failure("@Finite applies to structs and enums")
-            }
-            for payload in alternatives.flatMap(\.types) {
-                if payload.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "_" }).contains(where: { $0 == name || $0 == "Self" }) {
-                    throw Algebra.Shape.Failure("@Finite does not derive cardinality for recursive types")
-                }
             }
             let components = alternatives.flatMap(\.types).filter { spelling in
                 spelling.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "_" })
@@ -91,7 +143,7 @@
             }
             let requirements = Array(Set(components)).sorted().map { "\($0): Finite::Finite.Enumerable" }
             let whereClause = requirements.isEmpty ? "" : " where " + requirements.joined(separator: ", ")
-            let access = Algebra.Shape.Syntax.Recursion.access(of: declaration)
+            let access = access(of: declaration, in: enclosing)
             let cardinalities = alternatives.map(\.cardinality)
             let isEnumeration = declaration.is(EnumDeclSyntax.self)
             let isNullarySum = isEnumeration && alternatives.allSatisfy { $0.types.isEmpty }

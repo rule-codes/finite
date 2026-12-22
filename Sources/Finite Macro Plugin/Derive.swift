@@ -14,9 +14,11 @@
 
         private static func hasNativeEnumeration(_ declaration: some DeclGroupSyntax) -> Bool {
             let inherited = declaration.inheritanceClause?.inheritedTypes.map { $0.type.trimmedDescription } ?? []
-            return ["Enumerable", "CaseIterable"].allSatisfy { name in
-                inherited.contains { $0 == name || $0.hasSuffix("." + name) }
-            }
+            let spellings: [Set<String>] = [
+                ["Enumerable", "Finite.Enumerable", "Finite::Finite.Enumerable"],
+                ["CaseIterable", "Swift.CaseIterable", "Swift::CaseIterable"],
+            ]
+            return spellings.allSatisfy { !$0.isDisjoint(with: inherited) }
         }
 
         private static func inlineMembers(_ declaration: some DeclGroupSyntax) -> Bool {
@@ -32,7 +34,7 @@
             in context: some MacroExpansionContext
         ) throws(Algebra.Shape.Failure) -> [DeclSyntax] {
             guard inlineMembers(declaration) else { return [] }
-            return try Derivation.extensions(of: declaration, type: TypeSyntax(stringLiteral: "Self"))
+            return try Derivation.extensions(of: declaration, type: TypeSyntax(stringLiteral: "Self"), enclosing: context.lexicalContext)
                 .flatMap { $0.memberBlock.members.map(\.decl) }
         }
 
@@ -44,28 +46,25 @@
             in context: some MacroExpansionContext
         ) throws(Algebra.Shape.Failure) -> [ExtensionDeclSyntax] {
             guard !inlineMembers(declaration) else { return [] }
-            let inherited = Set(
-                declaration.inheritanceClause?.inheritedTypes.compactMap {
-                    $0.type.trimmedDescription.split(separator: ".").last.map(String.init)
-                } ?? []
-            )
-            return try Derivation.extensions(of: declaration, type: type).map { generated in
+            let conformances = protocols.compactMap { $0.trimmedDescription.split(separator: ".").last.map(String.init) }
+            return try Derivation.extensions(of: declaration, type: type, enclosing: context.lexicalContext).map { generated in
                 var result = generated
-                if var clause = result.inheritanceClause {
-                    let remaining = Array(
+                if let clause = result.inheritanceClause {
+                    let wanted = Array(
                         clause.inheritedTypes.filter { item in
-                            guard let leaf = item.type.trimmedDescription.split(separator: ".").last else { return true }
-                            return !inherited.contains(String(leaf))
+                            guard let leaf = item.type.trimmedDescription.split(separator: ".").last else { return false }
+                            return conformances.contains(String(leaf))
                         }
                     )
-                    clause.inheritedTypes = InheritedTypeListSyntax(
-                        remaining.enumerated().map { index, item in
+                    var narrowed = clause
+                    narrowed.inheritedTypes = InheritedTypeListSyntax(
+                        wanted.enumerated().map { index, item in
                             var item = item
-                            item.trailingComma = index == remaining.indices.last ? nil : .commaToken(trailingTrivia: .space)
+                            item.trailingComma = index == wanted.indices.last ? nil : .commaToken(trailingTrivia: .space)
                             return item
                         }
                     )
-                    result.inheritanceClause = clause.inheritedTypes.isEmpty ? nil : clause
+                    result.inheritanceClause = wanted.isEmpty ? nil : narrowed
                 }
                 return result
             }

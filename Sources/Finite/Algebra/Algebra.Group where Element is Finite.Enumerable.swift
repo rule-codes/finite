@@ -12,7 +12,9 @@
             .init(
                 identity: Element(_unchecked: (), ordinal: .zero),
                 combining: { lhs, rhs in
-                    let sum = (lhs.ordinal + Cardinal(rhs.ordinal)) % Element.count
+                    let addend = Cardinal(rhs.ordinal)
+                    let gap = Element.count.subtract.saturating(Cardinal(lhs.ordinal))
+                    let sum = addend >= gap ? Ordinal(addend.subtract.saturating(gap)) : lhs.ordinal + addend
                     return Element(_unchecked: (), ordinal: sum)
                 },
                 inverting: { value in

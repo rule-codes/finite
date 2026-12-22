@@ -1,5 +1,5 @@
 #if Syntax
-    import Finite_Macro
+    public import Finite_Macro
     import Testing
 
     @Finite private enum Bit: Equatable {
@@ -95,6 +95,32 @@
         #expect(NativeFields(value: true).ordinal.rawValue == 1)
         #expect(NativeFields.allCases.count == 2)
         #expect(NativeCases.count.rawValue == 2)
+    }
+
+    public enum Outer {}
+    extension Outer {
+        @Finite public enum Flag { case off, on }
+    }
+
+    enum Namespace {
+        @Finite enum Twin: Equatable { case off, on }
+    }
+    @Finite struct Twin { let flag: Namespace.Twin }
+
+    private enum Other {
+        protocol Enumerable {}
+    }
+    @Finite private enum Foreign: Other.Enumerable, CaseIterable { case first, second }
+    @Finite private enum Separate: Other.Enumerable { case first, second }
+    extension Separate: CaseIterable {}
+
+    private func ranks<Value: Finite.Enumerable>(_: Value.Type) -> UInt { Value.count.rawValue }
+
+    @Test func `A public extension, a namesake in a namespace and a foreign Enumerable all conform`() {
+        #expect(ranks(Outer.Flag.self) == 2)
+        #expect(ranks(Twin.self) == 2)
+        #expect(ranks(Foreign.self) == 2)
+        #expect(ranks(Separate.self) == 2)
     }
 
     @Finite private struct WideProduct {
