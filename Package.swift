@@ -59,7 +59,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Finite Macro"),
                 .target(name: "Finite Macro Plugin"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["Syntax"])),
             ]
         ),
         .target(
