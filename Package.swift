@@ -100,9 +100,11 @@ let package = Package(
             name: "Finite Tests",
             dependencies: [
                 .target(name: "Finite"),
+                .product(name: "Algebra", package: "algebra"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Polarity", package: "polarity"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Compiler Test Support", package: "compiler"),
             ],
