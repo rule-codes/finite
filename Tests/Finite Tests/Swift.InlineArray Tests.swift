@@ -15,6 +15,17 @@ import Testing
         #expect(Finite.Ordinal<3>.allCases.map { numbers[$0] } == [1, 2, 9])
     }
 
+    @Test func `A write through two positions changes that entry of a nested array alone`() {
+        var rows: InlineArray<2, InlineArray<3, Int>> = [[1, 2, 3], [4, 5, 6]]
+        let row: Finite.Ordinal<2> = 1
+        let column: Finite.Ordinal<3> = 2
+        rows[row][column] = 9
+        let entries = Finite.Ordinal<2>.allCases.map { row in
+            Finite.Ordinal<3>.allCases.map { rows[row][$0] }
+        }
+        #expect(entries == [[1, 2, 3], [4, 5, 9]])
+    }
+
     @Test func `A position past the end does not exist`() {
         #expect(Finite.Ordinal<3>(exactly: 3) == nil)
         #expect(Finite.Ordinal<3>(exactly: 2) != nil)
