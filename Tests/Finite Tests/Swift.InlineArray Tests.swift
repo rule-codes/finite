@@ -39,4 +39,16 @@ import Testing
             }
         }
     #endif
+
+    @Test
+    func `an element that cannot be copied is read and changed in place`() {
+        struct Seat: ~Copyable {
+            var taken: Int
+        }
+
+        var seats: InlineArray<2, Seat> = InlineArray { index in Seat(taken: index) }
+        seats[1 as Finite.Ordinal<2>].taken += 5
+        #expect(seats[0 as Finite.Ordinal<2>].taken == 0)
+        #expect(seats[1 as Finite.Ordinal<2>].taken == 6)
+    }
 }
