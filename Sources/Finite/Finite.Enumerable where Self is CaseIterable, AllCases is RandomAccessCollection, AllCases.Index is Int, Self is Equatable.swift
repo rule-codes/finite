@@ -11,12 +11,13 @@ where Self: CaseIterable, AllCases: RandomAccessCollection, AllCases.Index == In
 
     @inlinable
     public var ordinal: Ordinal::Ordinal {
-
-        let cases = Self.allCases
-        guard let index = cases.firstIndex(of: self) else {
-            preconditionFailure("Every value is contained in allCases")
+        let cases: AllCases = Self.allCases
+        var position = Ordinal::Ordinal.zero
+        for value in cases {
+            if value == self { return position }
+            position = position.successor.saturating()
         }
-        return Ordinal::Ordinal(UInt(cases.distance(from: cases.startIndex, to: index)))
+        preconditionFailure("Every value is contained in allCases")
     }
 
     @inlinable

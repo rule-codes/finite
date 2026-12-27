@@ -18,6 +18,15 @@
                 #expect(Polarity(1) == .negative)
                 #expect(Polarity(2) == nil)
             }
+
+            #if os(macOS) || os(Linux) || os(Windows)
+                @Test(.timeLimit(.minutes(1)))
+                func `the unchecked construction stops at the first position past negative`() async {
+                    await #expect(processExitsWith: .failure) {
+                        print(Polarity(_unchecked: (), ordinal: 2))
+                    }
+                }
+            #endif
         }
     }
 #endif

@@ -1,5 +1,4 @@
 #if Tagged
-    public import Cardinal
     public import Ordinal
     public import Tagged
 
@@ -7,20 +6,13 @@
     where Underlying: Finite::Finite.Enumerable, Tag: ~Copyable & ~Escapable {
 
         @inlinable
-        public static var first: Self {
-            precondition(Underlying.count.rawValue > 0, "The finite domain is empty")
-            return Self(_unchecked: Underlying(_unchecked: (), ordinal: Ordinal::Ordinal.zero))
+        public static var first: Self? {
+            Underlying(Ordinal::Ordinal.zero).map { Self(_unchecked: $0) }
         }
 
         @inlinable
-        public static var last: Self {
-            precondition(Underlying.count.rawValue > 0, "The finite domain is empty")
-            return Self(
-                _unchecked: Underlying(
-                    _unchecked: (),
-                    ordinal: Ordinal::Ordinal(Underlying.count.rawValue - 1)
-                )
-            )
+        public static var last: Self? {
+            Underlying(Ordinal::Ordinal(Underlying.count).predecessor.saturating()).map { Self(_unchecked: $0) }
         }
     }
 #endif

@@ -19,7 +19,7 @@
         struct `Finite enumeration obeys collection index laws` {
             @Test
             func `An empty enumeration contains no values and retains its end index`() {
-                withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
+                withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739", isIntermittent: true) {
                     let enumeration = Finite.Ordinal<0>.allCases
                     #expect(enumeration.count == 0)
                     #expect(enumeration.isEmpty)
@@ -85,11 +85,18 @@
                 #expect(middle.reversed().map(\.underlying.rawValue) == [5, 4, 3, 2])
             }
 
-            @Test(.timeLimit(.minutes(1)), arguments: ["count", "positive-distance", "subscript", "after", "before", "offset"])
+            @Test(
+                .timeLimit(.minutes(1)),
+                arguments: [
+                    "count", "positive-distance", "distance-from", "distance-to", "subscript", "after", "before", "before-start",
+                    "offset", "offset-from", "offset-below", "limited-from", "limited-to",
+                ]
+            )
             func `Invalid collection operations fail without manufacturing values`(operation: String) async {
                 await #expect(processExitsWith: .failure) { [operation = operation as String] in
                     let wide = WideElement.allCases
                     let small = Finite.Ordinal<3>.allCases
+                    let outside = Finite.Enumeration<Finite.Ordinal<3>>.Index(_unchecked: Ordinal::Ordinal(4))
                     switch operation {
                     case "count":
                         _ = wide.count
@@ -107,8 +114,28 @@
                         _ = small.index(after: small.endIndex)
 
                     case "before":
-                        let outside = Finite.Enumeration<Finite.Ordinal<3>>.Index(_unchecked: Ordinal::Ordinal(4))
                         _ = small.index(before: outside)
+
+                    case "before-start":
+                        _ = small.index(before: small.startIndex)
+
+                    case "distance-from":
+                        _ = small.distance(from: outside, to: small.endIndex)
+
+                    case "distance-to":
+                        _ = small.distance(from: small.endIndex, to: outside)
+
+                    case "offset-from":
+                        _ = small.index(outside, offsetBy: -1)
+
+                    case "offset-below":
+                        _ = small.index(small.startIndex, offsetBy: -1)
+
+                    case "limited-from":
+                        _ = small.index(outside, offsetBy: -1, limitedBy: small.startIndex)
+
+                    case "limited-to":
+                        _ = small.index(small.startIndex, offsetBy: 1, limitedBy: outside)
 
                     case "offset":
                         _ = small.index(small.endIndex, offsetBy: 1)

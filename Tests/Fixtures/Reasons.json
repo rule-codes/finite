@@ -1,16 +1,254 @@
 [
   {
-    "place": "Sources/Finite/Swift.InlineArray.swift subscript index",
-    "digest": "bbe2ab85e519abe7-7b3fcaec1caff344",
+    "place": "Sources/Finite/Bool+Finite.Enumerable.swift init precondition",
+    "digest": "c5de6776b868433f-2669fc13ef330084",
+    "claim": "precondition",
+    "reason": "The condition belongs to a construction named unchecked: init(_unchecked:ordinal:) of Finite.Enumerable asks for a position below the count. init?(_:) is the checked form.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumerable where Self is CaseIterable, AllCases is RandomAccessCollection, AllCases.Index is Int, Self is Equatable.swift ordinal precondition",
+    "digest": "ece7e4e3a55a2897-379c67c5343797a0",
+    "claim": "precondition",
+    "reason": "Finite.Enumerable fixes ordinal as a property that neither throws nor returns nothing, and CaseIterable asks of allCases that it holds every value. A type whose allCases omits a value has no position to give for it.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumerable where Self is CaseIterable, AllCases is RandomAccessCollection, AllCases.Index is Int, Self is Equatable.swift init conversion",
+    "digest": "25a364ea295c67ec-aba0840de557c2f7",
+    "claim": "precondition",
+    "reason": "The condition belongs to a construction named unchecked: init(_unchecked:ordinal:) of Finite.Enumerable asks for a position below the count, which is a count of allCases and so fits an Int.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift index precondition",
+    "digest": "1653d4b7e1aa4355-8ed87ece4f38c6da",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection asks of index(after:) an index before endIndex.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift index precondition",
+    "digest": "cc88eceac076892c-8ed87ece4f38c6da",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: BidirectionalCollection asks of index(before:) an index after startIndex.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift distance precondition",
+    "digest": "430b02fb99595a05-8ed87ece4f38c6da",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection asks of distance(from:to:) two valid indices.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift index precondition",
+    "digest": "0b07f5d0da43dcd3-a78d7cfaacb8a177",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection asks of index(_:offsetBy:) a valid index.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift index precondition",
+    "digest": "1ddd81bfbe24285d-f00f45aa0d512d78",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection asks of index(_:offsetBy:limitedBy:) a valid index and a valid limit.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Ordinal+Finite.Enumerable.swift init call",
+    "digest": "c81eec9e3f2599ce-28b4145fd9d949bd",
+    "claim": "precondition",
+    "reason": "The condition belongs to a construction named unchecked: init(_unchecked:ordinal:) of Finite.Enumerable asks for a position below N. init?(_:) is the checked form.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Ordinal.swift init precondition",
+    "digest": "08abc7914698b4a8-28b4145fd9d949bd",
+    "claim": "precondition",
+    "reason": "The condition belongs to a construction named unchecked: init(_unchecked:) asks for a position below N. init?(_:) and init?(exactly:) are the checked forms.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Ordinal.swift init call",
+    "digest": "2f19ac92322d188e-28b4145fd9d949bd",
+    "claim": "precondition",
+    "reason": "ExpressibleByIntegerLiteral fixes init(integerLiteral:), which neither throws nor returns nothing. A literal at or past N names no position. init?(exactly:) is the checked form.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Polarity/Polarity+Finite.Enumerable.swift init precondition",
+    "digest": "117e2ef45c18c01d-8c6392d8a0c4a1c1",
+    "claim": "precondition",
+    "reason": "The condition belongs to a construction named unchecked: init(_unchecked:ordinal:) of Finite.Enumerable asks for a position below the count. init?(_:) is the checked form.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite Macro Plugin/Derivation.swift extensions unseen",
+    "digest": "a4ea748508377700",
     "claim": "safe",
-    "reason": "The position is a Finite.Ordinal<count>. Its stored value is a let, and every initializer in Finite.Ordinal.swift that writes it first tests that it is at least 0 and below N, here the count of this array; the integer literal goes through one of them.",
-    "writer": 10260
+    "reason": "The initializer parses a string literal and throws where the text is no extension declaration; it documents no value on which it stops. The value handed over is the text in source, and the catch below turns the error into the diagnostic of the macro.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite Macro Plugin/Derivation.swift extensions unseen",
+    "digest": "b8a1b8e426cedf63",
+    "claim": "safe",
+    "reason": "An interpolation with raw: appends the description of its value to the text to parse. It takes every value, and here gets the String in source.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite Macro Plugin/Derive.swift expansion unseen",
+    "digest": "81407840b4cda369-3f2c647ae101d918",
+    "claim": "safe",
+    "reason": "The initializer parses the text of its literal as a type, and the literal is Self, which is a type.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Algebra/Algebra.Group where Element is Finite.Enumerable.swift cyclic call",
+    "digest": "949fa49da8b07a5b-9fa59b0148cd8113",
+    "claim": "safe",
+    "reason": "sum is below Element.count. gap is the count less the position of lhs. Where addend is at least gap, sum is addend less gap, below addend, which is a position. Else sum is the position of lhs plus less than gap, so below the count.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Algebra/Algebra.Group where Element is Finite.Enumerable.swift cyclic call",
+    "digest": "168cdbef3a5af53a-9fa59b0148cd8113",
+    "claim": "safe",
+    "reason": "The guard before it leaves only a position above 0, so inverse, the count less that position, is below Element.count.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Cardinality.swift product precondition",
+    "digest": "826226e93bb6bed0",
+    "claim": "precondition",
+    "reason": "It gives the body of Finite.Enumerable.count, a requirement that neither throws nor returns nothing, for a type that @Finite derives. A type with more than UInt.max values has no count. product(exactly:) is the checked form.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Cardinality.swift sum precondition",
+    "digest": "1ae9a083dd990a0a",
+    "claim": "precondition",
+    "reason": "It gives the body of Finite.Enumerable.count, a requirement that neither throws nor returns nothing, for a type that @Finite derives. A type with more than UInt.max values has no count. sum(exactly:) is the checked form.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumerable where Self is CaseIterable, AllCases is RandomAccessCollection, AllCases.Index is Int, Self is Equatable.swift init index",
+    "digest": "d729f97658c53806-aba0840de557c2f7",
+    "claim": "precondition",
+    "reason": "The condition belongs to a construction named unchecked: init(_unchecked:ordinal:) of Finite.Enumerable asks for a position below the count of allCases, and that position is one of the collection.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumerable where Self is CaseIterable, AllCases is RandomAccessCollection, AllCases.Index is Int, Self is Equatable.swift init index",
+    "digest": "ffcb59a45ba00016-aba0840de557c2f7",
+    "claim": "precondition",
+    "reason": "The condition belongs to a construction named unchecked: init(_unchecked:ordinal:) of Finite.Enumerable asks for a position below the count of allCases, so the offset stays inside the collection.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumerable.swift init call",
+    "digest": "b7c216ae2702394e-30693d3037bc057b",
+    "claim": "safe",
+    "reason": "The guard on the line before returns nil unless the position is below Self.count, which is all that init(_unchecked:ordinal:) asks.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift subscript precondition",
+    "digest": "ca3670b567a5c18e-e5850633dd9c7b2f",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection asks of its subscript an index before endIndex. element(at:) is the checked form.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift count precondition",
+    "digest": "e34d915a55fa0928-fcb89e4d5a8a4bdd",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection gives count as an Int, and a type with more than Int.max values has none. Its own count, a Cardinal, holds every number.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift distance precondition",
+    "digest": "71b151566d0fdaf6-8ed87ece4f38c6da",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection gives a distance as an Int, and two indices further apart than that have none.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift index precondition",
+    "digest": "6eec3df8b93ca5f4-a78d7cfaacb8a177",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection asks of index(_:offsetBy:) a distance that stays inside the collection. This one passes startIndex or UInt.max.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift index precondition",
+    "digest": "a88cd4e21e700aab-a78d7cfaacb8a177",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection asks of index(_:offsetBy:) a distance that stays inside the collection. This one passes endIndex.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Enumeration.swift index call",
+    "digest": "33956b3d7146a9c1-f00f45aa0d512d78",
+    "claim": "precondition",
+    "reason": "The signature is fixed by a protocol of the standard library that neither throws nor returns nothing here: Collection asks of index(_:offsetBy:limitedBy:) a distance that stays inside the collection where the limit does not stop it first.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Ordinal.swift init precondition",
+    "digest": "94edb80170d7dfe5-28b4145fd9d949bd",
+    "claim": "safe",
+    "reason": "The initializer is not public and clamped(offsetBy:) alone calls it, with 0 or N - 1. clamped is a method of a value, and a value exists only for N of at least 1, because every initializer of Finite.Ordinal tests that its position is below N. So both are at least 0 and below N.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Ordinal.swift predecessor call",
+    "digest": "515a0063da3ded9d-28b4145fd9d949bd",
+    "claim": "safe",
+    "reason": "The guard on the line before leaves only a position above 0. One less is at least 0, and below N because the stored position is: every initializer of Finite.Ordinal tests it.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Ordinal.swift complement call",
+    "digest": "80de4fbc37df0353-28b4145fd9d949bd",
+    "claim": "safe",
+    "reason": "The position handed over is N - 1 less the stored position. Every initializer of Finite.Ordinal tests that the stored position is at least 0 and below N, so the difference is too.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Finite.Ordinal.swift complement arithmetic",
+    "digest": "55dcb645a49ad67b-28b4145fd9d949bd",
+    "claim": "safe",
+    "reason": "self exists, and every initializer of Finite.Ordinal tests that its position is below N. So N is at least 1, and the stored position is at most N - 1, from which it is subtracted.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Optional+Finite.Enumerable.swift count precondition",
+    "digest": "56da33162bcdbc56-faabcc876f3171c8",
+    "claim": "precondition",
+    "reason": "Finite.Enumerable fixes count, which neither throws nor returns nothing. A Wrapped with UInt.max values leaves no count for the one value more that nil is.",
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Optional+Finite.Enumerable.swift init precondition",
+    "digest": "db6fecb6341f82a9-ff62a68cf91f7811",
+    "claim": "precondition",
+    "reason": "The condition belongs to a construction named unchecked: init(_unchecked:ordinal:) of Finite.Enumerable asks for a position below the count. init?(_:) is the checked form.",
+    "writer": 10054
   },
   {
     "place": "Sources/Finite/Swift.InlineArray.swift subscript index",
-    "digest": "cacf8f8b21f220ac-59fb441e78313c24",
+    "digest": "bbe2ab85e519abe7-28b4145fd9d949bd",
     "claim": "safe",
     "reason": "The position is a Finite.Ordinal<count>. Its stored value is a let, and every initializer in Finite.Ordinal.swift that writes it first tests that it is at least 0 and below N, here the count of this array; the integer literal goes through one of them.",
-    "writer": 10260
+    "writer": 10054
+  },
+  {
+    "place": "Sources/Finite/Swift.InlineArray.swift subscript index",
+    "digest": "cacf8f8b21f220ac-3005a0d405346e43",
+    "claim": "safe",
+    "reason": "The position is a Finite.Ordinal<count>. Its stored value is a let, and every initializer in Finite.Ordinal.swift that writes it first tests that it is at least 0 and below N, here the count of this array; the integer literal goes through one of them.",
+    "writer": 10054
   }
 ]

@@ -27,8 +27,10 @@ extension Finite::Finite.Enumeration: Swift::Collection {
 
     @inlinable
     public subscript(position: Index) -> Element {
-        precondition(position.underlying < Element.count, "Index lies outside the enumeration")
-        return Element(_unchecked: (), ordinal: position.underlying)
+        guard let element = Element(position.underlying) else {
+            preconditionFailure("Index lies outside the enumeration")
+        }
+        return element
     }
 
     @inlinable

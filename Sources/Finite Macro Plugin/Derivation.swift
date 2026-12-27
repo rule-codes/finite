@@ -7,15 +7,22 @@
     }
 
     extension Derivation {
+        fileprivate struct Field {
+            let label: String?
+            let type: String
+            let source: String
+        }
+
         fileprivate struct Alternative {
             let name: String?
-            let labels: [String?]
-            let types: [String]
+            let fields: [Field]
         }
     }
 
     extension Derivation.Alternative {
-        var cardinality: String { types.isEmpty ? "Swift.UInt(1)" : "Finite::Finite.Cardinality.product([" + types.map { "\($0).count.rawValue" }.joined(separator: ", ") + "])" }
+        var cardinality: String { fields.isEmpty ? "Swift.UInt(1)" : "Finite::Finite.Cardinality.product([" + fields.map { "\($0.type).count.rawValue" }.joined(separator: ", ") + "])" }
+
+        var constructor: String { name.map { ".\($0)" } ?? "Self" }
     }
 
     extension Derivation {
@@ -113,7 +120,10 @@
                 let properties = Algebra.Shape.Syntax.Properties(structure)
                 guard properties.diagnostics.isEmpty else { throw Algebra.Shape.Failure(properties.diagnostics.joined(separator: "; ")) }
                 let labels = try constructionLabels(structure, properties: properties)
-                alternatives = [.init(name: nil, labels: labels, types: properties.fields.map { $0.type.trimmedDescription })]
+                let fields = zip(labels, properties.fields).map { label, field in
+                    Field(label: label, type: field.type.trimmedDescription, source: "self.\(field.name)")
+                }
+                alternatives = [.init(name: nil, fields: fields)]
                 generics = structure.genericParameterClause?.parameters.map(\.name.text) ?? []
             } else if let enumeration = declaration.as(EnumDeclSyntax.self) {
                 guard enumeration.inheritanceClause?.inheritedTypes.allSatisfy({ !["String", "Int", "UInt", "~Copyable", "~Escapable"].contains($0.type.trimmedDescription) }) ?? true else {
@@ -129,15 +139,20 @@
                 alternatives = Algebra.Shape.Syntax.Recursion.elements(of: enumeration).map { item in
                     .init(
                         name: item.name.text,
-                        labels: Algebra.Shape.Syntax.Recursion.parameters(of: item).map { Algebra.Shape.Syntax.Recursion.label(of: $0) },
-                        types: Algebra.Shape.Syntax.Recursion.parameters(of: item).map { $0.type.trimmedDescription }
+                        fields: Algebra.Shape.Syntax.Recursion.parameters(of: item).enumerated().map { index, parameter in
+                            Field(
+                                label: Algebra.Shape.Syntax.Recursion.label(of: parameter),
+                                type: parameter.type.trimmedDescription,
+                                source: "value\(index)"
+                            )
+                        }
                     )
                 }
                 generics = enumeration.genericParameterClause?.parameters.map(\.name.text) ?? []
             } else {
                 throw Algebra.Shape.Failure("@Finite applies to structs and enums")
             }
-            let components = alternatives.flatMap(\.types).filter { spelling in
+            let components = alternatives.flatMap(\.fields).map(\.type).filter { spelling in
                 spelling.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "_" })
                     .contains { generics.contains(String($0)) }
             }
@@ -146,7 +161,7 @@
             let access = access(of: declaration, in: enclosing)
             let cardinalities = alternatives.map(\.cardinality)
             let isEnumeration = declaration.is(EnumDeclSyntax.self)
-            let isNullarySum = isEnumeration && alternatives.allSatisfy { $0.types.isEmpty }
+            let isNullarySum = isEnumeration && alternatives.allSatisfy { $0.fields.isEmpty }
             let count =
                 isNullarySum
                 ? "Swift.UInt(\(alternatives.count))"
@@ -160,41 +175,30 @@
                     isNullarySum || index == 0
                     ? "Swift.UInt(\(index))"
                     : "Finite::Finite.Cardinality.sum([\(cardinalities.prefix(index).joined(separator: ", "))])"
-                let variables = alternative.types.indices.map { "value\($0)" }
-                let values: [String]
-                if alternative.name == nil {
-                    guard let structure = declaration.as(StructDeclSyntax.self) else {
-                        throw Algebra.Shape.Failure("@Finite applies to structs and enums")
-                    }
-                    values = Algebra.Shape.Syntax.Properties(structure).fields.map { "self.\($0.name)" }
-                } else {
-                    values = variables
-                }
-                let steps = values.enumerated().map { pair in
-                    "rank = rank * \(alternative.types[pair.offset]).count.rawValue + \(pair.element).ordinal.rawValue"
+                let steps = alternative.fields.map { field in
+                    "rank = rank * \(field.type).count.rawValue + \(field.source).ordinal.rawValue"
                 }.joined(separator: "\n")
                 let result =
-                    values.isEmpty
+                    alternative.fields.isEmpty
                     ? "return Ordinal::Ordinal(\(prefix))"
                     : "var rank: Swift.UInt = 0\n\(steps)\nreturn Ordinal::Ordinal(\(prefix) + rank)"
                 if let name = alternative.name {
-                    let pattern = variables.isEmpty ? ".\(name)" : "let .\(name)(\(variables.joined(separator: ", ")))"
+                    let pattern = alternative.fields.isEmpty ? ".\(name)" : "let .\(name)(\(alternative.fields.map(\.source).joined(separator: ", ")))"
                     ranks.append("case \(pattern): \(result)")
                 } else {
                     ranks.append(result)
                 }
                 var build = ""
-                for j in alternative.types.indices.reversed() {
-                    let fieldType = alternative.types[j]
-                    build += "let value\(j): \(fieldType) = \(fieldType)(_unchecked: (), ordinal: Ordinal::Ordinal(remainder % \(fieldType).count.rawValue))\n"
-                    build += "remainder /= \(fieldType).count.rawValue\n"
+                for (index, field) in alternative.fields.enumerated().reversed() {
+                    build += "let value\(index): \(field.type) = \(field.type)(_unchecked: (), ordinal: Ordinal::Ordinal(remainder % \(field.type).count.rawValue))\n"
+                    build += "remainder /= \(field.type).count.rawValue\n"
                 }
-                let arguments = variables.enumerated().map { j, value in (alternative.labels[j].map { "\($0): " } ?? "") + value }.joined(separator: ", ")
-                let constructor = alternative.name.map { ".\($0)" + (variables.isEmpty ? "" : "(\(arguments))") } ?? "Self(\(arguments))"
+                let arguments = alternative.fields.enumerated().map { index, field in (field.label.map { "\($0): " } ?? "") + "value\(index)" }.joined(separator: ", ")
+                let constructor = alternative.constructor + (isEnumeration && alternative.fields.isEmpty ? "" : "(\(arguments))")
                 if !isEnumeration {
                     unrank.append(
                         """
-                        \(alternative.types.isEmpty ? "" : "var remainder: Swift.UInt = ordinal.rawValue")
+                        \(alternative.fields.isEmpty ? "" : "var remainder: Swift.UInt = ordinal.rawValue")
                         \(build)
                         self = \(constructor)
                         """
@@ -204,7 +208,7 @@
                 unrank.append(
                     """
                     if remaining < \(alternative.cardinality) {
-                        \(alternative.types.isEmpty ? "" : "var remainder: Swift.UInt = remaining")
+                        \(alternative.fields.isEmpty ? "" : "var remainder: Swift.UInt = remaining")
                         \(build)
                         self = \(constructor)
                         return
@@ -216,12 +220,7 @@
             let rankBody = isEnumeration ? "switch self {\n\(ranks.joined(separator: "\n"))\n}" : ranks.joined(separator: "\n")
             let unrankBody: String
             if isNullarySum {
-                let cases = alternatives.enumerated().map { index, alternative -> String in
-                    guard let name = alternative.name else {
-                        preconditionFailure("A nullary sum has only named alternatives")
-                    }
-                    return "case \(index): self = .\(name)"
-                }.joined(separator: "\n")
+                let cases = alternatives.enumerated().map { "case \($0): self = \($1.constructor)" }.joined(separator: "\n")
                 unrankBody = "switch ordinal.rawValue {\n\(cases)\ndefault: preconditionFailure(\"No finite constructor for ordinal\")\n}"
             } else if isEnumeration {
                 unrankBody =
@@ -230,22 +229,19 @@
             } else {
                 unrankBody = unrank.joined(separator: "\n")
             }
+            let source = """
+                extension \(type.trimmedDescription): Finite::Finite.Enumerable, Swift.CaseIterable\(whereClause) {
+                    \(access)typealias AllCases = Finite::Finite.Enumeration<Self>
+                    \(access)static var count: Cardinal::Cardinal { Cardinal::Cardinal(\(count)) }
+                    \(access)var ordinal: Ordinal::Ordinal { \(rankBody) }
+                    \(access)init(_unchecked: Void, ordinal: Ordinal::Ordinal) {
+                        precondition(ordinal.rawValue < Self.count.rawValue, "Finite ordinal is out of range")
+                        \(unrankBody)
+                    }
+                }
+                """
             do {
-                return [
-                    try ExtensionDeclSyntax(
-                        """
-                        extension \(type): Finite::Finite.Enumerable, Swift.CaseIterable\(raw: whereClause) {
-                            \(raw: access)typealias AllCases = Finite::Finite.Enumeration<Self>
-                            \(raw: access)static var count: Cardinal::Cardinal { Cardinal::Cardinal(\(raw: count)) }
-                            \(raw: access)var ordinal: Ordinal::Ordinal { \(raw: rankBody) }
-                            \(raw: access)init(_unchecked: Void, ordinal: Ordinal::Ordinal) {
-                                precondition(ordinal.rawValue < Self.count.rawValue, "Finite ordinal is out of range")
-                                \(raw: unrankBody)
-                            }
-                        }
-                        """
-                    )
-                ]
+                return [try ExtensionDeclSyntax("\(raw: source)")]
             } catch {
                 throw Algebra.Shape.Failure("@Finite could not build its extension: \(error)")
             }

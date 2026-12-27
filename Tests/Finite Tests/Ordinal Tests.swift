@@ -27,7 +27,7 @@
                 #expect(Finite.Ordinal<3>.capacity() == 3)
                 #expect(Finite.Ordinal<10>.capacity() == 10)
                 #expect(Finite.Ordinal<1>.capacity() == 1)
-                withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
+                withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739", isIntermittent: true) {
                     #expect(Finite.Ordinal<0>.capacity() == 0)
                 } when: {
                     !_isDebugAssertConfiguration()
@@ -39,12 +39,15 @@
                 #expect(Finite.Ordinal<5>.max() == 4)
                 #expect(Finite.Ordinal<1>.max() == 0)
                 #expect(Finite.Ordinal<0>.max() == nil)
+                typealias Negative = Finite.Ordinal<-3>
+                let negativeIsNil = Negative.max() == nil
+                #expect(negativeIsNil)
             }
 
             @Test
-            func `Zero denotes the first position of a nonempty domain`() {
-                let zero: Finite.Ordinal<5> = .zero
-                #expect(zero == 0)
+            func `The literal zero denotes the first position of a nonempty domain`() {
+                let zero: Finite.Ordinal<5> = 0
+                #expect(zero.underlying == .zero)
             }
         }
     }
@@ -82,7 +85,7 @@
 
             @Test
             func `Successive ordinals visit the entire domain in order`() {
-                var ordinal: Finite.Ordinal<4> = .zero
+                var ordinal: Finite.Ordinal<4> = 0
                 var values: [Finite.Ordinal<4>] = [ordinal]
                 while let next = ordinal.successor() {
                     ordinal = next
@@ -140,6 +143,13 @@
             }
 
             @Test
+            func `complement reflects the endpoints of a wide domain`() {
+                let first: Finite.Ordinal<1_000_000_007> = 0
+                #expect(first.complement().underlying.rawValue == 1_000_000_006)
+                #expect(first.complement().complement() == first)
+            }
+
+            @Test
             func `complement is involution`() {
                 for i in (0..<5) {
                     let ordinal = Finite.Ordinal<5>(exactly: i)!
@@ -158,6 +168,14 @@
                 let result: (Finite.Ordinal<3>, Finite.Ordinal<4>)? = index.decomposed()
                 #expect(result?.0 == 1)
                 #expect(result?.1 == 3)
+            }
+
+            @Test
+            func `a single column leaves the position as the row`() {
+                let index: Finite.Ordinal<12> = 7
+                let result: (Finite.Ordinal<12>, Finite.Ordinal<1>)? = index.decomposed()
+                #expect(result?.0 == 7)
+                #expect(result?.1 == 0)
             }
 
             @Test
@@ -230,16 +248,16 @@
         @Suite
         struct `Bounded ordinal conversions preserve their destination domains` {
             @Test
-            func `injected safely converts to larger domain`() {
+            func `projected converts to a larger domain`() {
                 let ord2: Finite.Ordinal<2> = 0
-                let ord5: Finite.Ordinal<5> = ord2.injected()
+                let ord5: Finite.Ordinal<5>? = ord2.projected()
                 #expect(ord5 == 0)
             }
 
             @Test(arguments: [0, 1])
-            func `injected preserves value`(value: Int) {
+            func `projected into a larger domain preserves value`(value: Int) {
                 let ord2: Finite.Ordinal<2> = Finite.Ordinal(exactly: value)!
-                let ord10: Finite.Ordinal<10> = ord2.injected()
+                let ord10: Finite.Ordinal<10>? = ord2.projected()
                 #expect(ord10 == Finite.Ordinal(exactly: value)!)
             }
 
@@ -298,7 +316,7 @@
         struct `Bounded ordinals retain their nominal representation` {
             @Test
             func `A bounded ordinal has a distinct nominal type`() {
-                let ordinal: Finite.Ordinal<5> = .zero
+                let ordinal: Finite.Ordinal<5> = 0
                 #expect(
                     ObjectIdentifier(type(of: ordinal))
                         != ObjectIdentifier(Tagged<Finite.Bound<5>, Ordinal::Ordinal>.self)

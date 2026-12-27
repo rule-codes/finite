@@ -5,23 +5,22 @@ extension Finite::Finite {
     @Suite
     struct `Bounded ordinal conversions preserve the destination domain` {
         @Test(arguments: [0, 1, 2])
-        func `Injection preserves every source value in equal and larger domains`(position: Int) {
+        func `Projection preserves every source value in equal and larger domains`(position: Int) {
             let source = Finite.Ordinal<3>(exactly: position)!
-            let same: Finite.Ordinal<3> = source.injected()
-            let larger: Finite.Ordinal<8> = source.injected()
-            #expect(same.underlying.rawValue == UInt(position))
-            #expect(larger.underlying.rawValue == UInt(position))
-            let restored: Finite.Ordinal<3>? = larger.projected()
+            let same: Finite.Ordinal<3>? = source.projected()
+            let larger: Finite.Ordinal<8>? = source.projected()
+            #expect(same?.underlying.rawValue == UInt(position))
+            #expect(larger?.underlying.rawValue == UInt(position))
+            let restored: Finite.Ordinal<3>? = larger?.projected()
             #expect(restored == source)
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [0, 4])
-        func `Injection rejects a smaller destination even when one value would fit`(position: Int) async {
-            await #expect(processExitsWith: .failure) { [position = position as Int] in
-                let source = Finite.Ordinal<5>(exactly: position)!
-                let result: Finite.Ordinal<3> = source.injected()
-                print(result.underlying.rawValue)
-            }
+        @Test
+        func `Projection into a smaller domain returns no ordinal past its end`() {
+            let fits: Finite.Ordinal<3>? = Finite.Ordinal<5>(exactly: 2)?.projected()
+            let outside: Finite.Ordinal<3>? = Finite.Ordinal<5>(exactly: 3)?.projected()
+            #expect(fits?.underlying == 2)
+            #expect(outside == nil)
         }
 
         @Test(.timeLimit(.minutes(1)))

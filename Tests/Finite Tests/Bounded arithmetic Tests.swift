@@ -48,6 +48,28 @@ extension Finite::Finite {
         }
 
         @Test
+        func `An offset past every signed integer leaves the domain at the end it points to`() {
+            let value = Finite.Ordinal<17>(exactly: 3)!
+            let forward = Ordinal::Ordinal(UInt.max) - Ordinal::Ordinal.zero
+            let backward = Ordinal::Ordinal.zero - Ordinal::Ordinal(UInt.max)
+            #expect(value.offset(by: forward) == nil)
+            #expect(value.offset(by: backward) == nil)
+            #expect(value.clamped(offsetBy: forward) == 16)
+            #expect(value.clamped(offsetBy: backward) == 0)
+        }
+
+        @Test
+        func `A product past the largest integer composes no ordinal even where it wraps to the domain`() {
+            let row = Finite.Ordinal<4_294_968_305>(exactly: 1)!
+            let column = Finite.Ordinal<4_294_968_305>(exactly: 1)!
+            let composed: Finite.Ordinal<8_667_245_021_409>? = .composed(row: row, column: column)
+            #expect(composed == nil)
+            let value = Finite.Ordinal<8_667_245_021_409>(exactly: 1)!
+            let coordinates: (Finite.Ordinal<4_294_968_305>, Finite.Ordinal<4_294_968_305>)? = value.decomposed()
+            #expect(coordinates == nil)
+        }
+
+        @Test
         func `A singleton retains its sole ordinal under every clamped offset`() {
             let value = Finite.Ordinal<1>(exactly: 0)!
             for offset in [Int.min, -1, 0, 1, Int.max] {
@@ -121,7 +143,7 @@ extension Finite::Finite {
 
         @Test(.timeLimit(.minutes(1)))
         func `Constructing an ordinal for an empty domain is rejected`() async {
-            await withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
+            await withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739", isIntermittent: true) {
                 await #expect(processExitsWith: .failure) {
                     print(Finite.Ordinal<0>.init(_unchecked: Ordinal::Ordinal(UInt(0))).underlying.rawValue)
                 }

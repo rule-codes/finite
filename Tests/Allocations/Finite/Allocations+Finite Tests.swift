@@ -28,11 +28,6 @@
         }
 
         @Test
-        func `Finite::Finite.Ordinal.injected()`() {
-            Self.record("Finite::Finite.Ordinal.injected()", expected: 0) { Benchmark.consume(Self.three.injected() as Finite.Ordinal<8>) }
-        }
-
-        @Test
         func `Finite::Finite.Ordinal.projected()`() {
             Self.record("Finite::Finite.Ordinal.projected()", expected: 0) { Benchmark.consume(Self.three.projected() as Finite.Ordinal<4>?) }
         }
@@ -158,11 +153,6 @@
         }
 
         @Test
-        func `Finite::Finite.Ordinal.zero`() {
-            Self.record("Finite::Finite.Ordinal.zero", expected: 0) { Benchmark.consume(Finite.Ordinal<6>.zero) }
-        }
-
-        @Test
         func `Finite::Finite.Enumeration.distance(from:to:)`() {
             Self.record("Finite::Finite.Enumeration.distance(from:to:)", expected: 0) { Benchmark.consume(Self.suits.distance(from: Self.suits.startIndex, to: Self.suits.endIndex)) }
         }
@@ -252,6 +242,23 @@
             Self.record("Tagged::Tagged.bounded()", expected: 0) {
                 Benchmark.consume(Self.taggedOrdinal.bounded() as Tagged<Suit, Finite.Ordinal<6>>?)
             }
+        }
+
+        @Test
+        func `Tagged::Tagged.first`() {
+            Self.record("Tagged::Tagged.first", expected: 0) { Benchmark.consume(Tagged<Suit, Finite.Ordinal<6>>.first?.underlying) }
+        }
+
+        @Test
+        func `Tagged::Tagged.last`() {
+            Self.record("Tagged::Tagged.last", expected: 0) { Benchmark.consume(Tagged<Suit, Finite.Ordinal<6>>.last?.underlying) }
+        }
+
+        static let elements: InlineArray<6, Int> = [1, 2, 3, 4, 5, 6]
+
+        @Test
+        func `Swift.InlineArray.subscript(_:)`() {
+            Self.record("Swift.InlineArray.subscript(_:)", expected: 0) { Benchmark.consume(Self.elements[Self.three]) }
         }
 
         @Test

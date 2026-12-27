@@ -8,13 +8,14 @@
     extension Algebra.Group where Element: Finite.Enumerable {
 
         @inlinable
-        public static var cyclic: Self {
-            .init(
-                identity: Element(_unchecked: (), ordinal: .zero),
+        public static var cyclic: Self? {
+            guard let identity = Element(Ordinal.zero) else { return nil }
+            return .init(
+                identity: identity,
                 combining: { lhs, rhs in
                     let addend = Cardinal(rhs.ordinal)
                     let gap = Element.count.subtract.saturating(Cardinal(lhs.ordinal))
-                    let sum = addend >= gap ? Ordinal(addend.subtract.saturating(gap)) : lhs.ordinal + addend
+                    let sum = addend >= gap ? Ordinal(addend.subtract.saturating(gap)) : Ordinal(UInt(Cardinal(lhs.ordinal)) &+ UInt(addend))
                     return Element(_unchecked: (), ordinal: sum)
                 },
                 inverting: { value in

@@ -8,6 +8,12 @@ private struct Tail: CaseIterable, Equatable, Finite.Enumerable {
     static var allCases: ArraySlice<Tail> { [Tail(value: 0), Tail(value: 1), Tail(value: 2)][1...] }
 }
 
+private enum Listed: CaseIterable, Equatable, Finite.Enumerable {
+    case known
+    case omitted
+    static var allCases: [Listed] { [.known] }
+}
+
 private enum Suit: CaseIterable, Equatable, Finite.Enumerable {
     case clubs
     case diamonds
@@ -33,5 +39,21 @@ extension Finite::Finite {
             #expect(Tail(0) == Tail(value: 1))
             #expect(Tail(1) == Tail(value: 2))
         }
+
+        #if os(macOS) || os(Linux) || os(Windows)
+            @Test(.timeLimit(.minutes(1)))
+            func `a value that its cases omit has no position`() async {
+                await #expect(processExitsWith: .failure) {
+                    print(Listed.omitted.ordinal)
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)), arguments: [UInt(3), UInt(Int.max) + 1])
+            func `the unchecked construction stops past the last case`(position: UInt) async {
+                await #expect(processExitsWith: .failure) { [position = position as UInt] in
+                    print(Suit(_unchecked: (), ordinal: Ordinal::Ordinal(position)))
+                }
+            }
+        #endif
     }
 }

@@ -117,12 +117,12 @@ extension Finite::Finite {
         }
 
         @Test(.timeLimit(.minutes(1)))
-        func `Zero requires a nonempty bounded domain`() async {
-            let valid: Finite.Ordinal<1> = .zero
+        func `The literal zero requires a nonempty bounded domain`() async {
+            let valid: Finite.Ordinal<1> = 0
             #expect(valid.underlying == 0)
-            await withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739") {
+            await withKnownIssue("Swift integer generic specialization collision: https://github.com/swiftlang/swift/issues/90739", isIntermittent: true) {
                 await #expect(processExitsWith: .failure) {
-                    print(Finite.Ordinal<0>.zero.underlying.rawValue)
+                    print((0 as Finite.Ordinal<0>).underlying.rawValue)
                 }
             } when: {
                 !_isDebugAssertConfiguration()
@@ -132,7 +132,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: ["integer", "ordinal", "literal", "enumerable", "zero"])
+        @Test(.timeLimit(.minutes(1)), arguments: ["integer", "ordinal", "literal", "enumerable"])
         func `Nonfailable construction cannot produce an ordinal for a negative domain`(
             constructor: String
         ) async {
@@ -151,9 +151,6 @@ extension Finite::Finite {
                 case "enumerable":
                     print(construct(Negative.self, at: .zero).underlying.rawValue)
 
-                case "zero":
-                    print(Negative.zero.underlying.rawValue)
-
                 default:
                     preconditionFailure("Unknown constructor")
                 }
@@ -167,6 +164,8 @@ extension Finite::Finite {
                 let high: Finite.Ordinal<3> = 2
                 #expect(Finite.Ordinal<3>.min(low, high) == low)
                 #expect(Finite.Ordinal<3>.max(low, high) == high)
+                #expect(Finite.Ordinal<3>.min(high, low) == low)
+                #expect(Finite.Ordinal<3>.max(high, low) == high)
                 #expect(high.position == high.ordinal)
                 #expect(high.description == "2")
                 let count: Finite.Ordinal<3>.Count = .init(Finite.Ordinal<3>.capacity())

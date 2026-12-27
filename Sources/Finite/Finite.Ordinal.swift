@@ -15,7 +15,7 @@ extension Finite::Finite {
 
         @inlinable
         public init?(_ position: Ordinal::Ordinal) {
-            guard N > 0, position.rawValue < UInt(N) else { return nil }
+            guard position.rawValue < UInt(clamping: N) else { return nil }
             self.underlying = position
         }
 
@@ -27,10 +27,7 @@ extension Finite::Finite {
 
         @inlinable
         public init(_unchecked position: Ordinal::Ordinal) {
-            precondition(
-                N > 0 && position.rawValue < UInt(N),
-                "Position lies outside the finite domain"
-            )
+            precondition(position.rawValue < UInt(clamping: N), "Position lies outside the finite domain")
             self.underlying = position
         }
     }
@@ -76,8 +73,7 @@ extension Finite::Finite.Ordinal {
 
     @inlinable
     public static func max() -> Self? {
-        guard N > 0 else { return nil }
-        return Self(_unchecked: (), position: N - 1)
+        Self(exactly: N &- 1)
     }
 }
 
@@ -85,9 +81,7 @@ extension Finite::Finite.Ordinal {
 
     @inlinable
     public func successor() -> Self? {
-        let next = underlying.successor.saturating()
-        guard next < Self.capacity() else { return nil }
-        return Self(_unchecked: next)
+        Self(underlying.successor.saturating())
     }
 
     @inlinable
@@ -101,17 +95,13 @@ extension Finite::Finite.Ordinal {
 
     @inlinable
     public func offset(by delta: Difference::Difference) -> Self? {
-        guard N > 0, let steps = Int(exactly: delta) else { return nil }
-        let result = Int(bitPattern: underlying).addingReportingOverflow(steps)
-        guard !result.overflow, result.partialValue >= 0, result.partialValue < N else { return nil }
-        return Self(_unchecked: (), position: result.partialValue)
+        guard let steps = Int(exactly: delta) else { return nil }
+        return Self(exactly: Int(bitPattern: underlying) &+ steps)
     }
 
     @inlinable
     public func clamped(offsetBy delta: Difference::Difference) -> Self {
-        precondition(N > 0 && underlying < Self.capacity(), "Clamping requires a valid bounded ordinal")
-        if let result = offset(by: delta) { return result }
-        return delta < .zero ? Self(_unchecked: .zero) : Self(_unchecked: (), position: N - 1)
+        offset(by: delta) ?? Self(_unchecked: (), position: delta < .zero ? 0 : N &- 1)
     }
 }
 
@@ -127,29 +117,17 @@ extension Finite::Finite.Ordinal {
 
     @inlinable
     public func complement() -> Self {
-        Self(_unchecked: (), position: N - 1 - Int(bitPattern: underlying))
+        Self(_unchecked: Ordinal::Ordinal(UInt(clamping: N) &- 1 - UInt(Cardinal::Cardinal(underlying))))
     }
 }
 
 extension Finite::Finite.Ordinal {
 
     @inlinable
-    public func injected<let M: Int>()
-        -> Finite::Finite.Ordinal<M>
-    {
-        precondition(
-            N > 0 && M >= N && underlying < Self.capacity(),
-            "Injection requires a valid source ordinal and an equal or larger destination domain"
-        )
-        return Finite::Finite.Ordinal<M>(_unchecked: underlying)
-    }
-
-    @inlinable
     public func projected<let M: Int>()
         -> Finite::Finite.Ordinal<M>?
     {
-        guard M > 0, underlying < Finite::Finite.Ordinal<M>.capacity() else { return nil }
-        return Finite::Finite.Ordinal<M>(_unchecked: underlying)
+        Finite::Finite.Ordinal<M>(underlying)
     }
 }
 
@@ -162,20 +140,13 @@ extension Finite::Finite.Ordinal {
             column: Finite::Finite.Ordinal<Columns>
         )?
     {
-        guard Rows > 0, Columns > 0 else { return nil }
+        let columns = UInt(clamping: Columns)
         let capacity = Rows.multipliedReportingOverflow(by: Columns)
-        guard !capacity.overflow, capacity.partialValue == N else { return nil }
-        let position = Int(bitPattern: underlying)
-        let row = position / Columns
-        let column = position % Columns
-        return (
-            Finite::Finite.Ordinal<Rows>(
-                _unchecked: Ordinal::Ordinal(UInt(row))
-            ),
-            Finite::Finite.Ordinal<Columns>(
-                _unchecked: Ordinal::Ordinal(UInt(column))
-            )
-        )
+        guard columns >= 1, !capacity.overflow, capacity.partialValue == N,
+            let row = Finite::Finite.Ordinal<Rows>(exactly: Int(bitPattern: UInt(Cardinal::Cardinal(underlying)) / columns)),
+            let column = Finite::Finite.Ordinal<Columns>(exactly: Int(bitPattern: UInt(Cardinal::Cardinal(underlying)) % columns))
+        else { return nil }
+        return (row, column)
     }
 
     @inlinable
@@ -183,20 +154,13 @@ extension Finite::Finite.Ordinal {
         row: Finite::Finite.Ordinal<Rows>,
         column: Finite::Finite.Ordinal<Columns>
     ) -> Self? {
-        guard Rows > 0, Columns > 0 else { return nil }
         let capacity = Rows.multipliedReportingOverflow(by: Columns)
         guard !capacity.overflow, capacity.partialValue == N else { return nil }
-        let rowPosition = Int(bitPattern: row.underlying)
-        let columnPosition = Int(bitPattern: column.underlying)
-        let position = rowPosition * Columns + columnPosition
-        return Self(_unchecked: (), position: position)
+        return Self(exactly: Int(bitPattern: UInt(Cardinal::Cardinal(row.underlying)) &* UInt(clamping: Columns) &+ UInt(Cardinal::Cardinal(column.underlying))))
     }
 }
 
 extension Finite::Finite.Ordinal {
-
-    @inlinable
-    public static var zero: Self { Self(_unchecked: Ordinal::Ordinal.zero) }
 
     @inlinable
     public var position: Ordinal::Ordinal { underlying }
@@ -213,12 +177,12 @@ extension Finite::Finite.Ordinal: Swift::Comparable {
 
     @inlinable
     public static func min(_ a: Self, _ b: Self) -> Self {
-        a.underlying <= b.underlying ? a : b
+        Swift::min(a, b)
     }
 
     @inlinable
     public static func max(_ a: Self, _ b: Self) -> Self {
-        a.underlying >= b.underlying ? a : b
+        Swift::max(a, b)
     }
 }
 
