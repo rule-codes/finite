@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Finite/Swift.InlineArray.swift subscript index",
+    "digest": "bbe2ab85e519abe7-7b3fcaec1caff344",
+    "claim": "safe",
+    "reason": "The position is a Finite.Ordinal<count>. Its stored value is a let, and every initializer in Finite.Ordinal.swift that writes it first tests that it is at least 0 and below N, here the count of this array; the integer literal goes through one of them.",
+    "writer": 10260
+  },
+  {
+    "place": "Sources/Finite/Swift.InlineArray.swift subscript index",
+    "digest": "cacf8f8b21f220ac-59fb441e78313c24",
+    "claim": "safe",
+    "reason": "The position is a Finite.Ordinal<count>. Its stored value is a let, and every initializer in Finite.Ordinal.swift that writes it first tests that it is at least 0 and below N, here the count of this array; the integer literal goes through one of them.",
+    "writer": 10260
+  }
+]
