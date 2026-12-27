@@ -3,7 +3,9 @@ public import Ordinal
 
 extension Optional: Finite.Enumerable where Wrapped: Finite.Enumerable {
     public static var count: Cardinal {
-        Wrapped.count + Cardinal.one
+        do { return try Wrapped.count.add.exact(.one) } catch {
+            preconditionFailure("Finite sum cardinality exceeds UInt")
+        }
     }
     public var ordinal: Ordinal {
         switch self {
