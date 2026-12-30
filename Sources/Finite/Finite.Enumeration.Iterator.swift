@@ -2,7 +2,7 @@ public import Ordinal
 
 extension Finite::Finite.Enumeration {
 
-    public struct Iterator: IteratorProtocol, Sendable {
+    public struct Iterator: IteratorProtocol, Sendable, Hashable {
         @usableFromInline
         var index: Ordinal::Ordinal = .zero
 
