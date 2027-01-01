@@ -1,4 +1,5 @@
 import Finite
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 private struct Nearly: Finite.Enumerable, Equatable {
@@ -31,13 +32,13 @@ private struct Whole: Finite.Enumerable {
     }
 
     #if os(macOS) || os(Linux) || os(Windows)
-        @Test(.timeLimit(.minutes(1))) func `A wrapped domain of every position leaves no room for no value`() async {
+        @Test(.hang) func `A wrapped domain of every position leaves no room for no value`() async {
             await #expect(processExitsWith: .failure) {
                 print(Whole?.count)
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `The unchecked construction stops at the first position past the domain`() async {
+        @Test(.hang) func `The unchecked construction stops at the first position past the domain`() async {
             await #expect(processExitsWith: .failure) {
                 print(Bool?(_unchecked: (), ordinal: 3) as Any)
             }

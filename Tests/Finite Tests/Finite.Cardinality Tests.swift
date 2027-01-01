@@ -1,4 +1,5 @@
 import Finite
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite struct `Finite.Cardinality Tests` {
@@ -20,13 +21,13 @@ import Testing
     }
 
     #if os(macOS) || os(Linux) || os(Windows)
-        @Test(.timeLimit(.minutes(1))) func `A product past the largest count stops`() async {
+        @Test(.hang) func `A product past the largest count stops`() async {
             await #expect(processExitsWith: .failure) {
                 print(Finite.Cardinality.product([UInt.max, 2]))
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `A sum past the largest count stops`() async {
+        @Test(.hang) func `A sum past the largest count stops`() async {
             await #expect(processExitsWith: .failure) {
                 print(Finite.Cardinality.sum([UInt.max, 1]))
             }

@@ -1,5 +1,6 @@
 #if Tagged
     import Finite
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private struct WideElement: Finite.Enumerable {
@@ -86,7 +87,7 @@
             }
 
             @Test(
-                .timeLimit(.minutes(1)),
+                .hang,
                 arguments: [
                     "count", "positive-distance", "distance-from", "distance-to", "subscript", "after", "before", "before-start",
                     "offset", "offset-from", "offset-below", "limited-from", "limited-to",
@@ -146,7 +147,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Large valid indices preserve signed distance and offset direction`() async {
                 await #expect(processExitsWith: .success) {
                     let enumeration = WideElement.allCases

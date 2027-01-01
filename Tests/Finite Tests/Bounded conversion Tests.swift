@@ -1,4 +1,5 @@
 import Finite
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 extension Finite::Finite {
@@ -23,7 +24,7 @@ extension Finite::Finite {
             #expect(outside == nil)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `The compatibility initializer rejects an invalid conversion source`() async {
             await #expect(processExitsWith: .failure) {
                 let source = Finite.Ordinal<3>.init(_unchecked: Ordinal::Ordinal(UInt(3)))
@@ -42,7 +43,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Projection into a negative bound returns no ordinal`() async {
             await #expect(processExitsWith: .success) {
                 let source = Finite.Ordinal<3>(exactly: 1)!

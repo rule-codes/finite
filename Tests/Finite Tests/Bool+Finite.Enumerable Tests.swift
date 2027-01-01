@@ -1,4 +1,5 @@
 import Finite
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite struct `Bool+Finite.Enumerable Tests` {
@@ -13,7 +14,7 @@ import Testing
     }
 
     #if os(macOS) || os(Linux) || os(Windows)
-        @Test(.timeLimit(.minutes(1))) func `The unchecked construction stops at the first position past true`() async {
+        @Test(.hang) func `The unchecked construction stops at the first position past true`() async {
             await #expect(processExitsWith: .failure) {
                 print(Bool(_unchecked: (), ordinal: 2))
             }

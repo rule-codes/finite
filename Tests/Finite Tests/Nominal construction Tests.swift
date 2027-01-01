@@ -1,4 +1,5 @@
 import Finite
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 private func construct<E: Finite.Enumerable>(
@@ -71,7 +72,7 @@ extension Finite::Finite {
         }
 
         @Test(
-            .timeLimit(.minutes(1)),
+            .hang,
             arguments: [
                 "integer", "ordinal", "literal", "enumerable", "negativeInteger",
                 "wideOrdinal", "wideLiteral", "boundedIndexLiteral",
@@ -116,7 +117,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `The literal zero requires a nonempty bounded domain`() async {
             let valid: Finite.Ordinal<1> = 0
             #expect(valid.underlying == 0)
@@ -132,7 +133,7 @@ extension Finite::Finite {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: ["integer", "ordinal", "literal", "enumerable"])
+        @Test(.hang, arguments: ["integer", "ordinal", "literal", "enumerable"])
         func `Nonfailable construction cannot produce an ordinal for a negative domain`(
             constructor: String
         ) async {

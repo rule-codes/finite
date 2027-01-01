@@ -1,6 +1,7 @@
 import Cardinal
 import Finite
 import Ordinal
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 private struct Tail: CaseIterable, Equatable, Finite.Enumerable {
@@ -41,14 +42,14 @@ extension Finite::Finite {
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a value that its cases omit has no position`() async {
                 await #expect(processExitsWith: .failure) {
                     print(Listed.omitted.ordinal)
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)), arguments: [UInt(3), UInt(Int.max) + 1])
+            @Test(.hang, arguments: [UInt(3), UInt(Int.max) + 1])
             func `the unchecked construction stops past the last case`(position: UInt) async {
                 await #expect(processExitsWith: .failure) { [position = position as UInt] in
                     print(Suit(_unchecked: (), ordinal: Ordinal::Ordinal(position)))

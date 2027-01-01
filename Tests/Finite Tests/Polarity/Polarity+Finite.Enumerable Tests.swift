@@ -3,6 +3,7 @@
     import Finite
     import Ordinal
     import Polarity
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension Finite::Finite {
@@ -20,7 +21,7 @@
             }
 
             #if os(macOS) || os(Linux) || os(Windows)
-                @Test(.timeLimit(.minutes(1)))
+                @Test(.hang)
                 func `the unchecked construction stops at the first position past negative`() async {
                     await #expect(processExitsWith: .failure) {
                         print(Polarity(_unchecked: (), ordinal: 2))

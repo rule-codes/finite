@@ -52,6 +52,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/algebra", branch: "main", traits: [.defaults, "Syntax"]),
         .package(url: "https://github.com/rule-codes/polarity", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .testTarget(
@@ -107,6 +108,7 @@ let package = Package(
                 .product(name: "Polarity", package: "polarity", condition: .when(traits: ["Polarity"])),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Compiler Test Support", package: "compiler"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Finite Tests",
             resources: [.copy("Fixtures")]
