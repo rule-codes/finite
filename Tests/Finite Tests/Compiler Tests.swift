@@ -5,7 +5,7 @@
     import Testing
 
     extension Finite::Finite {
-        @Suite(.serialized)
+        @Suite
         struct `Compiler emission preserves bounded ordinal construction contracts` {
             struct Compilation {
                 let status: Int32
