@@ -15,6 +15,7 @@ let package = Package(
     products: [
         .library(name: "Finite Macro", targets: ["Finite Macro"]),
         .library(name: "Finite", targets: ["Finite"]),
+        .library(name: "Finite Test Support", targets: ["Finite Test Support"]),
     ],
     traits: [
         .trait(name: "Algebra", description: "Algebra integration", enabledTraits: ["Tagged"]),
@@ -97,10 +98,18 @@ let package = Package(
             path: "Sources/Finite"
         ),
 
+        .target(
+            name: "Finite Test Support",
+            dependencies: [
+                .target(name: "Finite")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Finite Tests",
             dependencies: [
                 .target(name: "Finite"),
+                .target(name: "Finite Test Support"),
                 .product(name: "Algebra", package: "algebra", condition: .when(traits: ["Algebra"])),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Index", package: "index"),
