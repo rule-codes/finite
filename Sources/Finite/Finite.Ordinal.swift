@@ -35,8 +35,6 @@ extension Finite::Finite {
 
 extension Finite::Finite.Ordinal: Swift::Hashable {}
 
-extension Finite::Finite.Ordinal: Swift::Sendable {}
-
 extension Finite::Finite.Ordinal: Swift::CustomStringConvertible {
 
     public var description: String { underlying.description }
