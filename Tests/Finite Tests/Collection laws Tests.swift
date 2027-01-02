@@ -12,7 +12,7 @@
     }
 
     extension WideElement {
-        static var count: Cardinal { Cardinal(UInt.max) }
+        static var count: Cardinal { Cardinal.max }
     }
 
     extension Finite::Finite {

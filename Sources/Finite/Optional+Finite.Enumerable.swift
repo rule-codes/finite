@@ -12,7 +12,7 @@ extension Optional: Finite.Enumerable where Wrapped: Finite.Enumerable {
     @inlinable
     public var ordinal: Ordinal {
         switch self {
-        case .none: return Ordinal(UInt(0))
+        case .none: return Ordinal(0)
         case .some(let value): return value.ordinal.successor.saturating()
         }
     }

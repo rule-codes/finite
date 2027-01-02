@@ -39,7 +39,7 @@
 
         @Test
         func `Finite::Finite.Enumerable.init(_unchecked:ordinal:)`() {
-            Self.record("Finite::Finite.Enumerable.init(_unchecked:ordinal:)", expected: 0) { Benchmark.consume(Self.Suit(_unchecked: (), ordinal: Ordinal(UInt(1)))) }
+            Self.record("Finite::Finite.Enumerable.init(_unchecked:ordinal:)", expected: 0) { Benchmark.consume(Self.Suit(_unchecked: (), ordinal: Ordinal(1))) }
         }
 
         @Test
@@ -94,17 +94,17 @@
 
         @Test
         func `Finite::Finite.Ordinal.init(_:)`() {
-            Self.record("Finite::Finite.Ordinal.init(_:)", expected: 0) { Benchmark.consume(Finite.Ordinal<6>(Ordinal(UInt(2)))) }
+            Self.record("Finite::Finite.Ordinal.init(_:)", expected: 0) { Benchmark.consume(Finite.Ordinal<6>(Ordinal(2))) }
         }
 
         @Test
         func `Finite::Finite.Ordinal.init(_unchecked:)`() {
-            Self.record("Finite::Finite.Ordinal.init(_unchecked:)", expected: 0) { Benchmark.consume(Finite.Ordinal<6>(_unchecked: Ordinal(UInt(2)))) }
+            Self.record("Finite::Finite.Ordinal.init(_unchecked:)", expected: 0) { Benchmark.consume(Finite.Ordinal<6>(_unchecked: Ordinal(2))) }
         }
 
         @Test
         func `Finite::Finite.Ordinal.init(_unchecked:ordinal:)`() {
-            Self.record("Finite::Finite.Ordinal.init(_unchecked:ordinal:)", expected: 0) { Benchmark.consume(Finite.Ordinal<6>(_unchecked: (), ordinal: Ordinal(UInt(2)))) }
+            Self.record("Finite::Finite.Ordinal.init(_unchecked:ordinal:)", expected: 0) { Benchmark.consume(Finite.Ordinal<6>(_unchecked: (), ordinal: Ordinal(2))) }
         }
 
         @Test
@@ -186,22 +186,22 @@
 
         @Test
         func `Bool.init(_unchecked:ordinal:)`() {
-            Self.record("Bool.init(_unchecked:ordinal:)", expected: 0) { Benchmark.consume(Bool(_unchecked: (), ordinal: Ordinal(UInt(1)))) }
+            Self.record("Bool.init(_unchecked:ordinal:)", expected: 0) { Benchmark.consume(Bool(_unchecked: (), ordinal: Ordinal(1))) }
         }
 
         @Test
         func `Optional.init(_unchecked:ordinal:)`() {
-            Self.record("Optional.init(_unchecked:ordinal:)", expected: 0) { Benchmark.consume(Bool?(_unchecked: (), ordinal: Ordinal(UInt(2)))) }
+            Self.record("Optional.init(_unchecked:ordinal:)", expected: 0) { Benchmark.consume(Bool?(_unchecked: (), ordinal: Ordinal(2))) }
         }
 
         @Test
         func `Finite::Finite.Enumerable.init(_:)`() {
-            Self.record("Finite::Finite.Enumerable.init(_:)", expected: 0) { Benchmark.consume(Self.Suit(Ordinal(UInt(2)))) }
+            Self.record("Finite::Finite.Enumerable.init(_:)", expected: 0) { Benchmark.consume(Self.Suit(Ordinal(2))) }
         }
 
         @Test
         func `Finite::Finite.Enumeration.element(at:)`() {
-            Self.record("Finite::Finite.Enumeration.element(at:)", expected: 0) { Benchmark.consume(Self.suits.element(at: Ordinal(UInt(2)))) }
+            Self.record("Finite::Finite.Enumeration.element(at:)", expected: 0) { Benchmark.consume(Self.suits.element(at: Ordinal(2))) }
         }
 
         @Test
@@ -230,7 +230,7 @@
         }
 
         static let taggedBounded = Tagged<Suit, Finite.Ordinal<6>>(_unchecked: Self.three)
-        static let taggedOrdinal = Tagged<Suit, Ordinal>(_unchecked: Ordinal(UInt(3)))
+        static let taggedOrdinal = Tagged<Suit, Ordinal>(3)
 
         @Test
         func `Tagged::Tagged.init(_:)`() {

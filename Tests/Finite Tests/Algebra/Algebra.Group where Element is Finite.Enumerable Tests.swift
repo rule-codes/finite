@@ -5,7 +5,7 @@
     import Testing
 
     private struct Huge: Finite.Enumerable, Equatable {
-        static var count: Cardinal { Cardinal(UInt.max) }
+        static var count: Cardinal { Cardinal.max }
         let ordinal: Ordinal
         init(_unchecked: Void, ordinal: Ordinal) { self.ordinal = ordinal }
     }

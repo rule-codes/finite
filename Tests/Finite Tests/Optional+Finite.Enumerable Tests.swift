@@ -9,7 +9,7 @@ private struct Nearly: Finite.Enumerable, Equatable {
 }
 
 private struct Whole: Finite.Enumerable {
-    static var count: Cardinal { Cardinal(UInt.max) }
+    static var count: Cardinal { Cardinal.max }
     let ordinal: Ordinal
     init(_unchecked: Void, ordinal: Ordinal) { self.ordinal = ordinal }
 }
@@ -26,7 +26,7 @@ private struct Whole: Finite.Enumerable {
 
     @Test func `The largest wrapped domain that leaves room for no value keeps its last position`() {
         let last = Nearly(_unchecked: (), ordinal: Ordinal(UInt.max - 2))
-        #expect(Nearly?.count == Cardinal(UInt.max))
+        #expect(Nearly?.count == Cardinal.max)
         #expect(Nearly?.some(last).ordinal == Ordinal(UInt.max - 1))
         #expect(Nearly?(_unchecked: (), ordinal: Ordinal(UInt.max - 1)) == .some(last))
     }

@@ -5,7 +5,7 @@
 
     extension Polarity: Finite.Enumerable {
         @inlinable
-        public static var count: Cardinal { Cardinal(UInt(2)) }
+        public static var count: Cardinal { Cardinal(2) }
 
         @inlinable
         public var ordinal: Ordinal { Ordinal(self == .positive ? UInt(0) : UInt(1)) }
